@@ -39,7 +39,7 @@ export function GenreCard({ genre, selected, onSelect }: GenreCardProps) {
     <button
       onClick={() => onSelect(genre.id)}
       className={clsx(
-        'relative w-full text-left rounded-xl border p-5 transition-all duration-200 cursor-pointer focus:outline-none',
+        'relative w-full text-left rounded-xl border p-5 transition-all duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950',
         colorMap[genre.color] ?? 'border-white/20 bg-white/5',
         hoverMap[genre.color] ?? 'hover:bg-white/10',
         selected

@@ -15,6 +15,8 @@ import {
   AlertCircle,
   Sparkles,
   Timer,
+  Tag,
+  MessageSquare,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { GENRES } from '@/lib/mock-data';
@@ -229,15 +231,15 @@ export default function DashboardPage() {
                   your themes, and receive one new chapter every day. After reading, leave feedback
                   to shape where the story goes next.
                 </p>
-                <ul className="space-y-2 mb-6">
+                <ul className="space-y-2.5 mb-6">
                   {[
-                    { icon: '🎭', text: 'Choose from Horror, Fantasy, or Sci-Fi' },
-                    { icon: '🏷️', text: 'Pick 3–10 keywords that excite you' },
-                    { icon: '📖', text: 'Get Chapter 1 instantly — then one per day' },
-                    { icon: '⭐', text: 'Rate and guide each chapter with feedback' },
+                    { icon: <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />, text: 'Choose from Horror, Fantasy, or Sci-Fi' },
+                    { icon: <Tag className="w-4 h-4 text-cyan-400 flex-shrink-0" />, text: 'Pick 3–10 keywords that excite you' },
+                    { icon: <BookOpen className="w-4 h-4 text-green-400 flex-shrink-0" />, text: 'Get Chapter 1 instantly — then one per day' },
+                    { icon: <MessageSquare className="w-4 h-4 text-yellow-400 flex-shrink-0" />, text: 'Rate and guide each chapter with feedback' },
                   ].map(({ icon, text }) => (
                     <li key={text} className="flex items-center gap-2.5 text-sm text-zinc-300">
-                      <span>{icon}</span>
+                      {icon}
                       <span>{text}</span>
                     </li>
                   ))}

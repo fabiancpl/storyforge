@@ -121,14 +121,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         {/* Main content */}
         <main className="flex-1 overflow-y-auto min-h-0">
-          <div className="max-w-5xl mx-auto px-4 py-6 lg:px-8 lg:py-8">
+          <div className="max-w-5xl mx-auto px-4 py-6 pb-24 lg:px-8 lg:py-8 lg:pb-8">
             {children}
           </div>
         </main>
       </div>
 
       {/* Mobile bottom nav */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-zinc-900 border-t border-white/10 flex">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-zinc-900/95 backdrop-blur-sm border-t border-white/10 flex safe-area-inset-bottom">
         {navItems.map(({ href, label, icon: Icon }) => {
           const isActive = pathname === href || pathname.startsWith(href + '/');
           return (
@@ -136,8 +136,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               key={href}
               href={href}
               className={clsx(
-                'flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium transition-colors',
-                isActive ? 'text-purple-400' : 'text-zinc-500 hover:text-white'
+                'flex-1 flex flex-col items-center gap-1 py-3 min-h-[60px] justify-center text-xs font-medium transition-colors',
+                isActive ? 'text-purple-400' : 'text-zinc-500 active:text-white'
               )}
             >
               <Icon className="w-5 h-5" />
@@ -148,8 +148,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <Link
           href="/story/new"
           className={clsx(
-            'flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium transition-colors',
-            pathname === '/story/new' ? 'text-purple-400' : 'text-zinc-500 hover:text-white'
+            'flex-1 flex flex-col items-center gap-1 py-3 min-h-[60px] justify-center text-xs font-medium transition-colors',
+            pathname === '/story/new' ? 'text-purple-400' : 'text-zinc-500 active:text-white'
           )}
         >
           <Plus className="w-5 h-5" />

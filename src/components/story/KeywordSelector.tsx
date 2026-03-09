@@ -32,7 +32,7 @@ export function KeywordSelector({ keywords, selected, onToggle, genreColor }: Ke
             key={kw.id}
             onClick={() => onToggle(kw.id)}
             className={clsx(
-              'px-3.5 py-1.5 rounded-full border text-sm font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-zinc-950',
+              'px-3.5 py-2 rounded-full border text-sm font-medium transition-all duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-zinc-950',
               isSelected
                 ? activeColorMap[genreColor] ?? 'bg-white/20 border-white text-white'
                 : clsx(
@@ -41,7 +41,11 @@ export function KeywordSelector({ keywords, selected, onToggle, genreColor }: Ke
                   )
             )}
           >
-            {isSelected && <span className="mr-1.5">✓</span>}
+            {isSelected && (
+            <svg className="w-3 h-3 mr-1 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+            </svg>
+          )}
             {kw.label}
           </button>
         );

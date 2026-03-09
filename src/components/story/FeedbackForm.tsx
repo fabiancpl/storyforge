@@ -73,7 +73,7 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
       {/* Star Rating */}
       <div>
         <label className="text-sm font-medium text-zinc-300 block mb-2">Rating *</label>
-        <div className="flex gap-1">
+        <div className="flex items-center gap-0.5">
           {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={star}
@@ -81,7 +81,7 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
               onClick={() => setRating(star)}
               onMouseEnter={() => setHoverRating(star)}
               onMouseLeave={() => setHoverRating(0)}
-              className="focus:outline-none transition-transform hover:scale-110"
+              className="p-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:ring-offset-1 focus:ring-offset-zinc-900 cursor-pointer"
               aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
             >
               <Star
@@ -89,13 +89,13 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
                   'w-7 h-7 transition-colors',
                   displayRating >= star
                     ? 'fill-yellow-400 text-yellow-400'
-                    : 'text-zinc-600 fill-transparent'
+                    : 'text-zinc-600 fill-transparent hover:text-zinc-400'
                 )}
               />
             </button>
           ))}
           {rating > 0 && (
-            <span className="ml-2 text-sm text-zinc-400 self-center">
+            <span className="ml-1 text-sm text-zinc-400 self-center">
               {['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'][rating]}
             </span>
           )}
@@ -161,7 +161,7 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
       <Button
         type="submit"
         disabled={loading}
-        className="w-full sm:w-auto bg-purple-600 hover:bg-purple-500 text-white font-medium"
+        className="w-full bg-purple-600 hover:bg-purple-500 text-white font-medium h-11"
       >
         {loading ? 'Submitting...' : isLastChapter ? 'Submit Final Review' : 'Submit Feedback'}
       </Button>

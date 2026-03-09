@@ -29,7 +29,7 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
       <div className="mb-6">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors -ml-1.5 px-1.5 py-1.5 rounded-md hover:bg-white/5"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Dashboard
@@ -38,7 +38,7 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
 
       {/* Story header */}
       <div className="mb-6">
-        <div className="flex items-center gap-2 mb-2 flex-wrap">
+        <div className="flex items-center gap-2 mb-3 flex-wrap">
           <Badge variant="outline" className={clsx('border', genreBadgeMap[story.genre])}>
             {genre?.emoji} {genre?.label}
           </Badge>
@@ -47,7 +47,7 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
         </div>
 
         {/* Chapter breadcrumb */}
-        <div className="flex items-center gap-1 flex-wrap">
+        <div className="flex items-center gap-0.5 flex-wrap">
           {Array.from({ length: 5 }, (_, i) => i + 1).map((num) => {
             const chapterData = story.chapters.find((c) => c.number === num);
             const isCurrent = num === chapter.number;
@@ -57,28 +57,28 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
             return (
               <div key={num} className="flex items-center">
                 {num > 1 && (
-                  <div className={clsx('h-px w-4 mx-0.5', isUnlocked ? 'bg-zinc-600' : 'bg-zinc-800')} />
+                  <div className={clsx('h-px w-3 mx-0.5', isUnlocked ? 'bg-zinc-600' : 'bg-zinc-800')} />
                 )}
                 {isUnlocked ? (
                   <Link
                     href={`/story/${story.id}/chapter/${num}`}
                     className={clsx(
-                      'flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors',
+                      'flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors min-h-[36px]',
                       isCurrent
                         ? 'bg-purple-600/30 text-purple-300 border border-purple-500/40'
                         : 'text-zinc-400 hover:text-white hover:bg-white/5'
                     )}
                   >
                     {isCompleted ? (
-                      <CheckCircle className="w-3 h-3" />
+                      <CheckCircle className="w-3.5 h-3.5" />
                     ) : (
-                      <Circle className="w-3 h-3" />
+                      <Circle className="w-3.5 h-3.5" />
                     )}
                     Ch.{num}
                   </Link>
                 ) : (
-                  <span className="flex items-center gap-1 px-2 py-1 rounded-md text-xs text-zinc-600 cursor-not-allowed">
-                    <Lock className="w-3 h-3" />
+                  <span className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs text-zinc-600 cursor-not-allowed min-h-[36px]">
+                    <Lock className="w-3.5 h-3.5" />
                     Ch.{num}
                   </span>
                 )}
@@ -89,11 +89,11 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
       </div>
 
       {/* Chapter content */}
-      <article className="prose prose-invert prose-zinc max-w-none mb-10">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2 leading-tight not-prose">
+      <article className="mb-12">
+        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2 leading-tight">
           Chapter {chapter.number}: {chapter.title}
         </h1>
-        <p className="text-zinc-500 text-sm mb-8 not-prose">
+        <p className="text-zinc-500 text-sm mb-8">
           {new Date(chapter.unlockedAt).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
@@ -101,12 +101,12 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
           })}
         </p>
 
-        <div className="text-zinc-200 leading-relaxed text-base sm:text-[1.0625rem] space-y-4 not-prose">
+        <div className="text-zinc-200 text-[1.0625rem] sm:text-[1.125rem] leading-[1.85] space-y-5 max-w-[65ch]">
           {chapter.content.split('\n\n').map((paragraph, i) => {
             // Handle italicized lines (wrapped in *)
             if (paragraph.startsWith('*') && paragraph.endsWith('*')) {
               return (
-                <p key={i} className="italic text-zinc-300">
+                <p key={i} className="italic text-zinc-300/90">
                   {paragraph.slice(1, -1)}
                 </p>
               );
@@ -117,22 +117,22 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
       </article>
 
       {/* Navigation between chapters */}
-      <div className="flex justify-between items-center mb-8 pt-4 border-t border-white/10">
+      <div className="flex justify-between items-center gap-3 mb-8 pt-5 border-t border-white/10">
         {chapter.number > 1 ? (
-          <Link href={`/story/${story.id}/chapter/${chapter.number - 1}`}>
-            <Button variant="outline" size="sm" className="border-zinc-700 text-zinc-400 hover:text-white">
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              Ch. {chapter.number - 1}
+          <Link href={`/story/${story.id}/chapter/${chapter.number - 1}`} className="flex-1 sm:flex-none">
+            <Button variant="outline" className="w-full sm:w-auto border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 gap-2">
+              <ArrowLeft className="w-4 h-4" />
+              Chapter {chapter.number - 1}
             </Button>
           </Link>
         ) : (
           <div />
         )}
         {chapter.number < story.currentChapter && chapter.feedback != null ? (
-          <Link href={`/story/${story.id}/chapter/${chapter.number + 1}`}>
-            <Button variant="outline" size="sm" className="border-zinc-700 text-zinc-400 hover:text-white">
-              Ch. {chapter.number + 1}
-              <ArrowRight className="w-4 h-4 ml-1" />
+          <Link href={`/story/${story.id}/chapter/${chapter.number + 1}`} className="flex-1 sm:flex-none">
+            <Button variant="outline" className="w-full sm:w-auto border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 gap-2">
+              Chapter {chapter.number + 1}
+              <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
         ) : (

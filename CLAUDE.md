@@ -5,10 +5,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev      # Start dev server at http://localhost:3000
+npm run dev      # Start dev server at http://localhost:3000 (sets NODE_OPTIONS for WSL2 IPv4)
 npm run build    # Production build (run to verify no TS/compile errors)
 npm run start    # Start production server
 npm run lint     # Run ESLint
+npx prisma db push          # Apply schema changes to the database (use this, not migrate dev)
+npx prisma generate         # Regenerate Prisma client after schema changes
 ```
 
 ## Architecture
@@ -16,50 +18,64 @@ npm run lint     # Run ESLint
 **Storyforge** is a Next.js 16 App Router app where users read LLM-generated stories one chapter per day (max 5 chapters), with mandatory feedback between chapters.
 
 ### Tech Stack
-- **Next.js 16** (App Router, all pages are `'use client'`)
-- **React 19** with Context + `useReducer` for state
+- **Next.js 16** (App Router, server components by default)
+- **React 19**
 - **Tailwind CSS v4** (PostCSS plugin, `@theme` directive, no `tailwind.config.ts`)
 - **shadcn/ui v4** (`base-nova` style, components in `src/components/ui/`)
 - **TypeScript** throughout — no `any` types
-- **No backend yet** — all state is client-side with `localStorage` persistence
+- **Auth.js v5** (`next-auth@beta`) — Google OAuth, database sessions via `@auth/prisma-adapter`
+- **Prisma v7** + **PostgreSQL** (Supabase) — `@prisma/adapter-pg` driver adapter required
+- **Server Actions** for all data mutations
 
-### State Management (`src/lib/mock-store.tsx`)
-Single `AppStoreProvider` wraps the entire app. State shape:
-```
-{ currentUser: User | null, stories: Story[], _hydrated: boolean }
-```
-Actions: `LOGIN | LOGOUT | HYDRATE | START_STORY | UNLOCK_CHAPTER | SUBMIT_FEEDBACK | ABANDON_STORY`
+### Auth (`src/auth.ts`)
+Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components/actions for the session. `session.user.id` is available via the augmented type in `src/types/next-auth.d.ts`.
 
-Key business rules enforced in the store:
-- Only 1 active story allowed per user at a time
-- Feedback (1–5 stars + text) is required before unlocking the next chapter
-- 20-hour cooldown between feedback submission and next chapter unlock
-- Story auto-completes after Chapter 5 feedback is submitted
-- A new story can only be started the day after completing/abandoning the current one
+### Database
+- **Prisma v7**: connection config lives in `prisma.config.ts`, not `schema.prisma`
+- Runtime client in `src/lib/prisma.ts` — singleton pattern using `globalThis`, uses `@prisma/adapter-pg`
+- `DATABASE_URL` = Supabase transaction pooler (port 6543) — used by the app at runtime
+- `DATABASE_URL_DIRECT` = Supabase direct connection (port 5432) — used by Prisma CLI only
+- **WSL2 note**: the direct Supabase hostname (`db.[ref].supabase.co`) is IPv6-only; always use the pooler URL (`aws-0-[region].pooler.supabase.com:6543`) for `DATABASE_URL` locally
+- Pooler URL requires `?pgbouncer=true` and username format `postgres.[project-ref]`
+- Special chars in passwords must be URL-encoded in connection strings (`&`→`%26`, `$`→`%24`, `!`→`%21`)
 
-Access via `useAppStore()` hook (throws if used outside provider).
+### State / Data Flow
+- No client-side global store — `mock-store.tsx` has been deleted
+- Server Components fetch data directly via query functions in `src/lib/queries/stories.ts`
+- All mutations go through Server Actions in `src/lib/actions/story.ts`
+- Business rules enforced server-side:
+  - Only 1 active story per user at a time
+  - Feedback (1–5 stars + text) required before unlocking next chapter
+  - 20-hour cooldown between feedback submission and next chapter unlock
+  - Story auto-completes after Chapter 5 feedback is submitted
 
 ### Routing
 ```
-/                          Login landing (redirects to /dashboard if logged in)
-/(app)/layout.tsx          Auth guard — redirects to / if logged out
-/dashboard                 Active story card, onboarding for new users, recent completed
-/story/new                 2-step wizard: genre selection → keyword selection (min 3 of 10)
-/story/[storyId]           Story overview with chapter list and per-chapter ratings
-/story/[storyId]/chapter/[num]   Chapter reader + inline feedback form
-/library                   All stories grouped by Active / Completed / Abandoned
+/                              Login landing (redirects to /dashboard if logged in)
+/(app)/layout.tsx              Auth guard — server component, calls auth() + redirect('/')
+/dashboard                     Active story card, onboarding for new users, recent completed
+/story/new                     2-step wizard: genre selection → keyword selection (min 3 of 10)
+/story/[storyId]               Story overview with chapter list and per-chapter ratings
+/story/[storyId]/chapter/[num] Chapter reader + inline feedback form
+/library                       All stories grouped by Active / Completed / Abandoned
 ```
 
+### Page Pattern
+Pages are **server wrappers** that fetch data and pass it to **client components** for interactivity:
+- `src/app/(app)/story/new/page.tsx` → `<NewStoryWizard>` (client)
+- `src/app/(app)/story/[storyId]/chapter/[num]/page.tsx` → `<ChapterPageClient>` (client)
+
 ### Data Model (`src/lib/types.ts`)
-- `Story` contains an embedded `keywords: Keyword[]` array (snapshot stored at creation, not a foreign key reference — keywords can change over time)
+- `Story` contains an embedded `keywords: Keyword[]` array (snapshot at creation time)
 - `Chapter.number` is 1–5
-- `Feedback.toneHint` is optional; when present it should be injected into the next chapter generation prompt
-- `Story.nextChapterAvailableAt` is `undefined` until feedback is submitted; then set to `now + 20h`
+- `Feedback.toneHint` is optional; injected into next chapter generation prompt
+- `Story.nextChapterAvailableAt` is `null` until feedback submitted; then `now + 20h`
+- Genre stored as `sci_fi` enum in DB (hyphens not allowed in Postgres enums) — mapped at app boundary via `src/lib/db-helpers.ts`
 
 ### Static Content (`src/lib/mock-data.ts`)
 - 3 genres: Horror (red), Fantasy (purple), Sci-Fi (cyan)
-- 10 keywords per genre (stored here; copy stored on Story at creation)
-- `MOCK_USER` and `MOCK_STORIES` for UI development (3 stories covering all states)
+- 10 keywords per genre
+- Chapter content is currently mocked in `NewStoryWizard.tsx` and `ChapterPageClient.tsx` — to be replaced by LLM generation
 
 ### Design Conventions
 - Dark theme only (no toggle) — `<html class="dark">` set at root
@@ -69,7 +85,5 @@ Access via `useAppStore()` hook (throws if used outside provider).
 - shadcn/ui v4 uses base-ui primitives — no `asChild` prop on `DropdownMenuTrigger`; `Select` `onValueChange` accepts `string | null`
 
 ## Planned Next Steps
-1. Real auth — Auth.js v5 with Google provider
-2. Database — Prisma + PostgreSQL (Supabase)
-3. LLM integration — Anthropic Claude API with streaming for chapter generation
-4. Bilingual support — English and Spanish
+1. LLM integration — Anthropic Claude API with streaming for chapter generation
+2. Bilingual support — English and Spanish

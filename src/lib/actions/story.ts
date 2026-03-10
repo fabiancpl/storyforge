@@ -1,0 +1,144 @@
+'use server';
+
+import { auth } from '@/auth';
+import { prisma } from '@/lib/prisma';
+import { toDbGenre } from '@/lib/db-helpers';
+import { Genre, Keyword } from '@/lib/types';
+import { revalidatePath } from 'next/cache';
+
+export async function startStory(
+  genre: Genre,
+  keywords: Keyword[],
+  title: string,
+  firstChapterTitle: string,
+  firstChapterContent: string
+): Promise<{ storyId: string } | { error: string }> {
+  const session = await auth();
+  if (!session) return { error: 'Not authenticated' };
+  const userId = session.user.id;
+
+  const existing = await prisma.story.findFirst({
+    where: { userId, status: 'active' },
+    select: { id: true },
+  });
+  if (existing) return { error: 'You already have an active story' };
+
+  const story = await prisma.story.create({
+    data: {
+      userId,
+      genre: toDbGenre(genre),
+      title,
+      keywords: {
+        create: keywords.map((k) => ({ label: k.label, genre: toDbGenre(k.genre) })),
+      },
+      chapters: {
+        create: { number: 1, title: firstChapterTitle, content: firstChapterContent },
+      },
+    },
+    select: { id: true },
+  });
+
+  revalidatePath('/dashboard');
+  return { storyId: story.id };
+}
+
+export async function submitFeedback(
+  storyId: string,
+  chapterId: string,
+  rating: number,
+  text: string,
+  toneHint?: string
+): Promise<{ success: true } | { error: string }> {
+  const session = await auth();
+  if (!session) return { error: 'Not authenticated' };
+  const userId = session.user.id;
+
+  const story = await prisma.story.findFirst({
+    where: { id: storyId, userId },
+    select: { currentChapter: true, status: true },
+  });
+  if (!story) return { error: 'Story not found' };
+  if (story.status !== 'active') return { error: 'Story is not active' };
+
+  const isLastChapter = story.currentChapter >= 5;
+  const nextChapterAvailableAt = isLastChapter
+    ? null
+    : new Date(Date.now() + 20 * 60 * 60 * 1000);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.feedback.create({ data: { chapterId, rating, text, toneHint } });
+    await tx.story.update({
+      where: { id: storyId },
+      data: {
+        status: isLastChapter ? 'completed' : 'active',
+        completedAt: isLastChapter ? new Date() : undefined,
+        nextChapterAvailableAt,
+      },
+    });
+  });
+
+  revalidatePath(`/story/${storyId}`);
+  revalidatePath('/dashboard');
+  return { success: true };
+}
+
+export async function unlockNextChapter(
+  storyId: string,
+  chapterTitle: string,
+  chapterContent: string
+): Promise<{ success: true } | { error: string }> {
+  const session = await auth();
+  if (!session) return { error: 'Not authenticated' };
+  const userId = session.user.id;
+
+  const story = await prisma.story.findFirst({
+    where: { id: storyId, userId },
+    select: { currentChapter: true, nextChapterAvailableAt: true, status: true },
+  });
+  if (!story) return { error: 'Story not found' };
+  if (story.status !== 'active') return { error: 'Story is not active' };
+
+  if (!story.nextChapterAvailableAt) {
+    return { error: 'Submit feedback for the current chapter first' };
+  }
+  if (story.nextChapterAvailableAt > new Date()) {
+    return { error: 'Chapter not available yet' };
+  }
+
+  const nextNum = story.currentChapter + 1;
+  if (nextNum > 5) return { error: 'No more chapters available' };
+
+  await prisma.$transaction(async (tx) => {
+    await tx.chapter.create({
+      data: { storyId, number: nextNum, title: chapterTitle, content: chapterContent },
+    });
+    await tx.story.update({
+      where: { id: storyId },
+      data: { currentChapter: nextNum, nextChapterAvailableAt: null },
+    });
+  });
+
+  revalidatePath(`/story/${storyId}`);
+  revalidatePath('/dashboard');
+  return { success: true };
+}
+
+export async function abandonStory(
+  storyId: string
+): Promise<{ success: true } | { error: string }> {
+  const session = await auth();
+  if (!session) return { error: 'Not authenticated' };
+  const userId = session.user.id;
+
+  const story = await prisma.story.findFirst({
+    where: { id: storyId, userId },
+    select: { status: true },
+  });
+  if (!story) return { error: 'Story not found' };
+
+  await prisma.story.update({ where: { id: storyId }, data: { status: 'abandoned' } });
+
+  revalidatePath('/dashboard');
+  revalidatePath('/library');
+  return { success: true };
+}

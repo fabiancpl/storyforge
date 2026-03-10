@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Nunito_Sans, Geist_Mono } from 'next/font/google';
 import './globals.css';
-import { AppStoreProvider } from '@/lib/mock-store';
+import { Providers } from '@/components/providers';
 
 // Nunito Sans — closest freely available match to FreeSans (humanist sans-serif).
 // Used for both headings (800 weight) and body text (400/600 weight).
@@ -30,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`dark ${nunitoSans.variable} ${geistMono.variable}`}>
       <body className="antialiased bg-zinc-950">
-        <AppStoreProvider>{children}</AppStoreProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

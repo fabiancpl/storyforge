@@ -1,7 +1,7 @@
-'use client';
-
 import Link from 'next/link';
-import { useAppStore } from '@/lib/mock-store';
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+import { getActiveStory, getAllStories } from '@/lib/queries/stories';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -42,8 +42,9 @@ function ActiveStoryCard({ story }: { story: Story }) {
   const hasFeedback = currentChapter?.feedback != null;
   const progressPct = (story.currentChapter / 5) * 100;
 
-  const nextAvailable =
-    story.nextChapterAvailableAt ? new Date(story.nextChapterAvailableAt) : null;
+  const nextAvailable = story.nextChapterAvailableAt
+    ? new Date(story.nextChapterAvailableAt)
+    : null;
   const isOnCooldown = nextAvailable && nextAvailable > new Date();
   const isComplete = story.currentChapter >= 5 && hasFeedback;
 
@@ -68,7 +69,7 @@ function ActiveStoryCard({ story }: { story: Story }) {
     statusBanner = {
       icon: <CheckCircle className="w-4 h-4" />,
       text: 'Story complete!',
-      subtext: 'You\'ve finished all 5 chapters. Start a new story when you\'re ready.',
+      subtext: "You've finished all 5 chapters. Start a new story when you're ready.",
       color: 'text-blue-400',
       cta: { label: 'Read Again', href: `/story/${story.id}/chapter/1` },
     };
@@ -134,9 +135,7 @@ function ActiveStoryCard({ story }: { story: Story }) {
         {/* Chapter progress */}
         <div>
           <div className="flex justify-between text-sm mb-2">
-            <span className="text-zinc-300 font-medium">
-              Chapter {story.currentChapter} of 5
-            </span>
+            <span className="text-zinc-300 font-medium">Chapter {story.currentChapter} of 5</span>
             <span className="text-zinc-500">{Math.round(progressPct)}% complete</span>
           </div>
           <div className="flex gap-1 mb-2">
@@ -152,8 +151,8 @@ function ActiveStoryCard({ story }: { story: Story }) {
                     isDone
                       ? 'bg-purple-500'
                       : isCurrent
-                      ? 'bg-purple-500/40 border border-purple-500/60'
-                      : 'bg-zinc-800'
+                        ? 'bg-purple-500/40 border border-purple-500/60'
+                        : 'bg-zinc-800'
                   )}
                 />
               );
@@ -166,9 +165,7 @@ function ActiveStoryCard({ story }: { story: Story }) {
         <div className="flex items-start gap-3 bg-zinc-800/50 rounded-lg p-3">
           <span className={clsx('mt-0.5', statusBanner.color)}>{statusBanner.icon}</span>
           <div className="flex-1 min-w-0">
-            <p className={clsx('text-sm font-medium', statusBanner.color)}>
-              {statusBanner.text}
-            </p>
+            <p className={clsx('text-sm font-medium', statusBanner.color)}>{statusBanner.text}</p>
             <p className="text-xs text-zinc-400 mt-0.5">{statusBanner.subtext}</p>
           </div>
         </div>
@@ -193,23 +190,31 @@ function ActiveStoryCard({ story }: { story: Story }) {
   );
 }
 
-export default function DashboardPage() {
-  const { state } = useAppStore();
-  const { currentUser, stories } = state;
+export default async function DashboardPage() {
+  const session = await auth();
+  if (!session) redirect('/');
 
-  const activeStory = stories.find((s) => s.status === 'active');
+  const [activeStory, stories] = await Promise.all([
+    getActiveStory(session.user.id),
+    getAllStories(session.user.id),
+  ]);
+
   const recentCompleted = stories
     .filter((s) => s.status === 'completed')
-    .sort((a, b) => new Date(b.completedAt ?? 0).getTime() - new Date(a.completedAt ?? 0).getTime())[0];
+    .sort(
+      (a, b) =>
+        new Date(b.completedAt ?? 0).getTime() - new Date(a.completedAt ?? 0).getTime()
+    )[0];
 
-  const isNewUser = currentUser?.isNewUser || stories.length === 0;
+  const isNewUser = stories.length === 0;
+  const firstName = session.user.name?.split(' ')[0] ?? 'there';
 
   return (
     <div className="space-y-8">
       {/* Page header */}
       <div>
         <h1 className="text-2xl font-extrabold text-white tracking-tight">
-          Welcome back, {currentUser?.name.split(' ')[0]}
+          Welcome back, {firstName}
         </h1>
         <p className="text-zinc-400 mt-1 text-sm">
           {isNewUser ? 'Ready to begin your first story?' : 'Your story is waiting.'}
@@ -233,10 +238,22 @@ export default function DashboardPage() {
                 </p>
                 <ul className="space-y-2.5 mb-6">
                   {[
-                    { icon: <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />, text: 'Choose from Horror, Fantasy, or Sci-Fi' },
-                    { icon: <Tag className="w-4 h-4 text-cyan-400 flex-shrink-0" />, text: 'Pick 3–10 keywords that excite you' },
-                    { icon: <BookOpen className="w-4 h-4 text-green-400 flex-shrink-0" />, text: 'Get Chapter 1 instantly — then one per day' },
-                    { icon: <MessageSquare className="w-4 h-4 text-yellow-400 flex-shrink-0" />, text: 'Rate and guide each chapter with feedback' },
+                    {
+                      icon: <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />,
+                      text: 'Choose from Horror, Fantasy, or Sci-Fi',
+                    },
+                    {
+                      icon: <Tag className="w-4 h-4 text-cyan-400 flex-shrink-0" />,
+                      text: 'Pick 3–10 keywords that excite you',
+                    },
+                    {
+                      icon: <BookOpen className="w-4 h-4 text-green-400 flex-shrink-0" />,
+                      text: 'Get Chapter 1 instantly — then one per day',
+                    },
+                    {
+                      icon: <MessageSquare className="w-4 h-4 text-yellow-400 flex-shrink-0" />,
+                      text: 'Rate and guide each chapter with feedback',
+                    },
                   ].map(({ icon, text }) => (
                     <li key={text} className="flex items-center gap-2.5 text-sm text-zinc-300">
                       {icon}
@@ -261,7 +278,9 @@ export default function DashboardPage() {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <h2 className="text-base font-semibold text-white">Current Story</h2>
-            <Badge className="bg-green-900/40 text-green-300 border-green-700/40 border text-xs">Active</Badge>
+            <Badge className="bg-green-900/40 text-green-300 border-green-700/40 border text-xs">
+              Active
+            </Badge>
           </div>
           <ActiveStoryCard story={activeStory} />
         </div>
@@ -275,9 +294,7 @@ export default function DashboardPage() {
               <Plus className="w-5 h-5 text-zinc-400" />
             </div>
             <h3 className="text-base font-medium text-white mb-1">No active story</h3>
-            <p className="text-zinc-400 text-sm mb-4">
-              Ready for your next adventure?
-            </p>
+            <p className="text-zinc-400 text-sm mb-4">Ready for your next adventure?</p>
             <Link href="/story/new">
               <Button className="bg-purple-600 hover:bg-purple-500 text-white">
                 Start a new story
@@ -301,15 +318,17 @@ export default function DashboardPage() {
                     </h3>
                     <Badge
                       variant="outline"
-                      className={clsx('text-xs border flex-shrink-0', genreBadgeMap[recentCompleted.genre])}
+                      className={clsx(
+                        'text-xs border flex-shrink-0',
+                        genreBadgeMap[recentCompleted.genre]
+                      )}
                     >
                       {GENRES.find((g) => g.id === recentCompleted.genre)?.label}
                     </Badge>
                   </div>
                   <div className="flex items-center gap-3 text-xs text-zinc-400">
                     <span className="flex items-center gap-1">
-                      <BookOpen className="w-3 h-3" />
-                      5 chapters
+                      <BookOpen className="w-3 h-3" />5 chapters
                     </span>
                     <span className="flex items-center gap-1">
                       <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
@@ -330,7 +349,11 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <Link href={`/story/${recentCompleted.id}`}>
-                  <Button variant="outline" size="sm" className="border-zinc-700 text-zinc-400 hover:text-white flex-shrink-0">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-zinc-700 text-zinc-400 hover:text-white flex-shrink-0"
+                  >
                     View
                   </Button>
                 </Link>

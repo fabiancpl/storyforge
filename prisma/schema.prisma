@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────
+// Auth.js v5 required tables (@auth/prisma-adapter)
+// ─────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+  stories  Story[]
+
+  @@map("users")
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ─────────────────────────────────────────────────────────
+// App tables
+// ─────────────────────────────────────────────────────────
+
+enum Genre {
+  horror
+  fantasy
+  // Postgres enum values can't contain hyphens — mapped to/from "sci-fi" in db-helpers.ts
+  sci_fi
+
+  @@map("genre")
+}
+
+enum StoryStatus {
+  active
+  completed
+  abandoned
+
+  @@map("story_status")
+}
+
+model Story {
+  id                     String      @id @default(cuid())
+  userId                 String
+  genre                  Genre
+  title                  String
+  status                 StoryStatus @default(active)
+  currentChapter         Int         @default(1)
+  nextChapterAvailableAt DateTime?
+  startedAt              DateTime    @default(now())
+  completedAt            DateTime?
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  keywords StoryKeyword[]
+  chapters Chapter[]
+
+  @@index([userId, status])
+  @@map("stories")
+}
+
+// Snapshot of keywords selected at story creation — not a live foreign key
+model StoryKeyword {
+  id      String @id @default(cuid())
+  storyId String
+  label   String
+  genre   Genre
+
+  story Story @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@map("story_keywords")
+}
+
+model Chapter {
+  id         String   @id @default(cuid())
+  storyId    String
+  number     Int // 1–5
+  title      String
+  content    String   @db.Text
+  unlockedAt DateTime @default(now())
+
+  story    Story     @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  feedback Feedback?
+
+  @@unique([storyId, number])
+  @@map("chapters")
+}
+
+model Feedback {
+  id          String   @id @default(cuid())
+  chapterId   String   @unique
+  rating      Int // 1–5
+  text        String   @db.Text
+  toneHint    String?
+  submittedAt DateTime @default(now())
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@map("feedback")
+}

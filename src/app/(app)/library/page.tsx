@@ -1,14 +1,16 @@
-'use client';
-
 import Link from 'next/link';
-import { useAppStore } from '@/lib/mock-store';
+import { auth } from '@/auth';
+import { redirect } from 'next/navigation';
+import { getAllStories } from '@/lib/queries/stories';
 import { StoryCard } from '@/components/story/StoryCard';
 import { Button } from '@/components/ui/button';
 import { Plus, BookOpen } from 'lucide-react';
 
-export default function LibraryPage() {
-  const { state } = useAppStore();
-  const { stories } = state;
+export default async function LibraryPage() {
+  const session = await auth();
+  if (!session) redirect('/');
+
+  const stories = await getAllStories(session.user.id);
 
   const active = stories.filter((s) => s.status === 'active');
   const completed = stories.filter((s) => s.status === 'completed');
@@ -51,7 +53,6 @@ export default function LibraryPage() {
         </Link>
       </div>
 
-      {/* Active */}
       {active.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-3">
@@ -65,7 +66,6 @@ export default function LibraryPage() {
         </section>
       )}
 
-      {/* Completed */}
       {completed.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-3">
@@ -79,7 +79,6 @@ export default function LibraryPage() {
         </section>
       )}
 
-      {/* Abandoned */}
       {abandoned.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-3">

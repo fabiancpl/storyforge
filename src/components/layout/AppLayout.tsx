@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useAppStore } from '@/lib/mock-store';
+import { usePathname } from 'next/navigation';
+import { useSession, signOut } from 'next-auth/react';
 import { Header } from './Header';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { BookOpen, LayoutDashboard, Library, LogOut, Plus } from 'lucide-react';
@@ -17,20 +17,15 @@ const navItems = [
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
-  const router = useRouter();
-  const { state, logout } = useAppStore();
-  const user = state.currentUser;
+  const { data: session } = useSession();
+  const user = session?.user;
 
-  const handleLogout = () => {
-    logout();
-    router.push('/');
-  };
-
-  const initials = user?.name
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase() ?? '?';
+  const initials =
+    user?.name
+      ?.split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase() ?? '?';
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -100,8 +95,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="border-t border-white/10 p-4">
               <div className="flex items-center gap-3 mb-3">
                 <Avatar className="w-9 h-9 flex-shrink-0">
-                  <AvatarImage src={user.avatarUrl} alt={user.name} />
-                  <AvatarFallback className="bg-purple-700 text-white text-xs">{initials}</AvatarFallback>
+                  <AvatarImage src={user.image ?? undefined} alt={user.name ?? ''} />
+                  <AvatarFallback className="bg-purple-700 text-white text-xs">
+                    {initials}
+                  </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-white truncate">{user.name}</p>
@@ -109,7 +106,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               <button
-                onClick={handleLogout}
+                onClick={() => signOut({ callbackUrl: '/' })}
                 className="flex items-center gap-2 text-xs text-zinc-400 hover:text-red-400 transition-colors w-full"
               >
                 <LogOut className="w-3.5 h-3.5" />

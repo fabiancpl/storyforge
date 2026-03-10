@@ -38,7 +38,7 @@ export default function LibraryPage() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">My Stories</h1>
+          <h1 className="text-2xl font-extrabold text-white tracking-tight">My Stories</h1>
           <p className="text-zinc-400 text-sm mt-0.5">
             {stories.length} {stories.length === 1 ? 'story' : 'stories'} total
           </p>

@@ -65,7 +65,7 @@ export default function StoryOverviewPage({ params }: { params: Promise<{ storyI
       {/* Story header */}
       <div className="mb-8">
         <div className="flex items-start justify-between gap-4 mb-3">
-          <h1 className="text-3xl font-bold text-white leading-tight">{story.title}</h1>
+          <h1 className="text-3xl font-extrabold text-white leading-tight tracking-tight">{story.title}</h1>
           {avgRating && (
             <div className="flex items-center gap-1 text-yellow-400 flex-shrink-0 bg-yellow-900/20 border border-yellow-700/30 rounded-lg px-3 py-1.5">
               <Star className="w-4 h-4 fill-current" />

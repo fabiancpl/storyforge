@@ -90,10 +90,10 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
 
       {/* Chapter content */}
       <article className="mb-12">
-        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2 leading-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-white mb-2 leading-tight tracking-tight">
           Chapter {chapter.number}: {chapter.title}
         </h1>
-        <p className="text-zinc-500 text-sm mb-8">
+        <p className="text-zinc-500 text-sm mb-10 font-medium">
           {new Date(chapter.unlockedAt).toLocaleDateString('en-US', {
             year: 'numeric',
             month: 'long',
@@ -101,12 +101,13 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
           })}
         </p>
 
-        <div className="text-zinc-200 text-[1.0625rem] sm:text-[1.125rem] leading-[1.85] space-y-5 max-w-[65ch]">
+        {/* Reading column: 65–75 ch per VISION.md spec, comfortable on all screens */}
+        <div className="text-zinc-200 text-[1rem] sm:text-[1.0625rem] leading-[1.9] space-y-[1.4em] max-w-[68ch]">
           {chapter.content.split('\n\n').map((paragraph, i) => {
             // Handle italicized lines (wrapped in *)
             if (paragraph.startsWith('*') && paragraph.endsWith('*')) {
               return (
-                <p key={i} className="italic text-zinc-300/90">
+                <p key={i} className="italic text-zinc-300/80 pl-4 border-l-2 border-zinc-600/50">
                   {paragraph.slice(1, -1)}
                 </p>
               );

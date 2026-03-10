@@ -208,7 +208,7 @@ export default function DashboardPage() {
     <div className="space-y-8">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-2xl font-extrabold text-white tracking-tight">
           Welcome back, {currentUser?.name.split(' ')[0]}
         </h1>
         <p className="text-zinc-400 mt-1 text-sm">

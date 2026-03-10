@@ -29,19 +29,20 @@ export default function LoginPage() {
   if (!state._hydrated) return null;
 
   return (
-    <div className="min-h-screen bg-zinc-950 relative overflow-hidden flex items-center justify-center p-4">
-      {/* Moody background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-950/40 via-zinc-950 to-zinc-950" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-purple-900/20 via-transparent to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-cyan-900/10 via-transparent to-transparent" />
-
-      {/* Decorative grid */}
+    <div className="min-h-screen bg-background relative overflow-hidden flex items-center justify-center p-4">
+      {/* Midnight Galaxy background layers */}
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-950/50 via-zinc-950 to-zinc-950" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-purple-800/25 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-indigo-900/20 via-transparent to-transparent" />
+      {/* Cosmic nebula glow */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-purple-600/8 blur-[120px] rounded-full pointer-events-none" />
+      {/* Decorative star-grid */}
       <div
-        className="absolute inset-0 opacity-[0.03]"
+        className="absolute inset-0 opacity-[0.04]"
         style={{
           backgroundImage:
-            'linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px)',
-          backgroundSize: '60px 60px',
+            'radial-gradient(circle, rgba(230,230,250,.8) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
         }}
       />
 
@@ -54,7 +55,7 @@ export default function LoginPage() {
         </div>
 
         {/* Title */}
-        <h1 className="text-5xl font-bold text-white mb-3 tracking-tight">Storyforge</h1>
+        <h1 className="text-5xl font-extrabold text-white mb-3 tracking-tight">Storyforge</h1>
         <p className="text-zinc-400 text-lg mb-10 leading-relaxed">
           One chapter a day.{' '}
           <span className="text-zinc-300">Your story, your pace.</span>

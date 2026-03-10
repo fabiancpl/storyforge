@@ -45,6 +45,24 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* ── Midnight Galaxy: remap zinc to cosmic purple tones ──────────────
+   *  Deep Purple  #2b1e3e  →  zinc-950  (base background)
+   *  Cosmic Blue  #4a4e8f  →  (UI primary accent via CSS vars)
+   *  Lavender     #a490c2  →  zinc-400  (secondary text / accents)
+   *  Silver       #e6e6fa  →  zinc-100  (primary text / highlights)
+   * ─────────────────────────────────────────────────────────────────── */
+  --color-zinc-950: oklch(0.16 0.09 298);   /* Deep Purple  #2b1e3e  */
+  --color-zinc-900: oklch(0.20 0.09 296);   /* Dark surface          */
+  --color-zinc-800: oklch(0.26 0.09 296);   /* Elevated surface      */
+  --color-zinc-700: oklch(0.33 0.09 295);   /* Mid surface           */
+  --color-zinc-600: oklch(0.42 0.09 294);   /* Subtle border / text  */
+  --color-zinc-500: oklch(0.52 0.09 294);   /* Subdued text          */
+  --color-zinc-400: oklch(0.64 0.09 294);   /* Lavender  #a490c2     */
+  --color-zinc-300: oklch(0.76 0.06 294);   /* Light lavender        */
+  --color-zinc-200: oklch(0.86 0.04 294);   /* Near silver           */
+  --color-zinc-100: oklch(0.93 0.025 294);  /* Silver  #e6e6fa       */
+  --color-zinc-50:  oklch(0.97 0.015 294);  /* Lightest silver       */
 }
 
 :root {
@@ -83,47 +101,77 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.87 0.00 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  /* ── Midnight Galaxy dark theme ─────────────────────────────────────
+   *  Background:   Deep Purple  #2b1e3e
+   *  Cards:        Slightly elevated surface above the base
+   *  Primary:      Vivid purple (matches the existing purple-600 tone)
+   *  Muted text:   Lavender  #a490c2
+   *  Text:         Silver  #e6e6fa
+   * ─────────────────────────────────────────────────────────────────── */
+  --background: oklch(0.16 0.09 298);
+  --foreground: oklch(0.93 0.025 294);
+  --card: oklch(0.21 0.09 296);
+  --card-foreground: oklch(0.93 0.025 294);
+  --popover: oklch(0.21 0.09 296);
+  --popover-foreground: oklch(0.93 0.025 294);
+  --primary: oklch(0.56 0.22 293);
+  --primary-foreground: oklch(0.97 0.015 294);
+  --secondary: oklch(0.27 0.09 296);
+  --secondary-foreground: oklch(0.93 0.025 294);
+  --muted: oklch(0.27 0.09 296);
+  --muted-foreground: oklch(0.64 0.09 294);
+  --accent: oklch(0.32 0.10 296);
+  --accent-foreground: oklch(0.93 0.025 294);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: oklch(0.64 0.09 294 / 18%);
+  --input: oklch(0.64 0.09 294 / 15%);
+  --ring: oklch(0.56 0.18 293);
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
   --chart-4: oklch(0.488 0.243 264.376);
   --chart-5: oklch(0.424 0.199 265.638);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.20 0.09 296);
+  --sidebar-foreground: oklch(0.93 0.025 294);
+  --sidebar-primary: oklch(0.56 0.22 293);
+  --sidebar-primary-foreground: oklch(0.97 0.015 294);
+  --sidebar-accent: oklch(0.27 0.09 296);
+  --sidebar-accent-foreground: oklch(0.93 0.025 294);
+  --sidebar-border: oklch(0.64 0.09 294 / 18%);
+  --sidebar-ring: oklch(0.56 0.18 293);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    /* Prevent font size inflation on mobile */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     @apply bg-background text-foreground;
   }
-  html {
-    @apply font-sans;
+
+  /* ── Reading typography ──────────────────────────────────────────────
+   *  Comfortable long-form reading: nice paragraph wrapping, optical
+   *  margins, and baseline legibility at all screen sizes.
+   * ─────────────────────────────────────────────────────────────────── */
+  article p {
+    text-wrap: pretty;
+  }
+
+  /* Responsive base font: 16 px on mobile, 17 px on tablet+ */
+  @media (min-width: 640px) {
+    html {
+      font-size: 17px;
+    }
   }
 }

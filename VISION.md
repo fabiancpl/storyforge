@@ -104,5 +104,5 @@ Three genres are supported, each with a curated list of 10 keywords. Users selec
 |---|---|
 | **Phase 1 — UI** | Full front-end with mocked backend. All user flows navigable. ✅ |
 | **Phase 2 — Auth & DB** | Google OAuth (Auth.js), Prisma schema, PostgreSQL on Supabase. ✅ |
-| **Phase 3 — Generation** | Claude API integration, streaming chapter generation, feedback-aware prompts. |
+| **Phase 3 — Generation** | Claude API integration, streaming chapter generation, feedback-aware prompts. ✅ |
 | **Phase 4 — Polish** | Spanish localisation, performance, error handling, rate limiting. |

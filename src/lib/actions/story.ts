@@ -61,9 +61,10 @@ export async function submitFeedback(
   if (story.status !== 'active') return { error: 'Story is not active' };
 
   const isLastChapter = story.currentChapter >= 5;
+  const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 20 * 60 * 60 * 1000);
   const nextChapterAvailableAt = isLastChapter
     ? null
-    : new Date(Date.now() + 20 * 60 * 60 * 1000);
+    : new Date(Date.now() + cooldownMs);
 
   await prisma.$transaction(async (tx) => {
     await tx.feedback.create({ data: { chapterId, rating, text, toneHint } });

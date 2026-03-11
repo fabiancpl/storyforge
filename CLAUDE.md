@@ -26,6 +26,7 @@ npx prisma generate         # Regenerate Prisma client after schema changes
 - **Auth.js v5** (`next-auth@beta`) — Google OAuth, database sessions via `@auth/prisma-adapter`
 - **Prisma v7** + **PostgreSQL** (Supabase) — `@prisma/adapter-pg` driver adapter required
 - **Server Actions** for all data mutations
+- **Anthropic SDK** (`@anthropic-ai/sdk`) — Claude streaming for chapter generation
 
 ### Auth (`src/auth.ts`)
 Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components/actions for the session. `session.user.id` is available via the augmented type in `src/types/next-auth.d.ts`.
@@ -72,10 +73,18 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - `Story.nextChapterAvailableAt` is `null` until feedback submitted; then `now + 20h`
 - Genre stored as `sci_fi` enum in DB (hyphens not allowed in Postgres enums) — mapped at app boundary via `src/lib/db-helpers.ts`
 
+### Story Generation
+- **API route**: `POST /api/generate` — auth-checked, streams raw text via `text/plain`
+- **Request body**: `{ type: 'first', genre, keywords }` for Chapter 1; `{ type: 'next', storyId }` for Chapters 2–5
+- **Server module**: `src/lib/claude.ts` — server-only, imports Anthropic SDK + `fs`; builds prompts, returns `messages.stream()`
+- **Client helper**: `src/lib/generate-client.ts` — browser-only fetch + stream reader + XML tag parser
+- **LLM output format**: `<story-title>…</story-title><chapter-title>…</chapter-title>` then prose content. First chapter includes story title; subsequent chapters omit it.
+- **System prompt**: `prompts/story.md` (project root) — loaded at runtime with `fs.readFileSync`. Override with `STORY_PROMPT_FILE` env var (absolute path) to swap prompts per environment without a code deploy. Do NOT put long system prompts in `.env` — use `.md` files.
+- **Model**: `process.env.STORY_MODEL ?? 'claude-sonnet-4-6'`
+
 ### Static Content (`src/lib/mock-data.ts`)
 - 3 genres: Horror (red), Fantasy (purple), Sci-Fi (cyan)
-- 10 keywords per genre
-- Chapter content is currently mocked in `NewStoryWizard.tsx` and `ChapterPageClient.tsx` — to be replaced by LLM generation
+- 10 keywords per genre (used as static config, not mocked DB data)
 
 ### Design Conventions
 - Dark theme only (no toggle) — `<html class="dark">` set at root
@@ -85,5 +94,4 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - shadcn/ui v4 uses base-ui primitives — no `asChild` prop on `DropdownMenuTrigger`; `Select` `onValueChange` accepts `string | null`
 
 ## Planned Next Steps
-1. LLM integration — Anthropic Claude API with streaming for chapter generation
-2. Bilingual support — English and Spanish
+1. Bilingual support — English and Spanish

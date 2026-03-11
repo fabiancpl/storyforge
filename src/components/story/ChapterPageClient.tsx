@@ -3,61 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { submitFeedback, unlockNextChapter } from '@/lib/actions/story';
+import { generateNextChapter } from '@/lib/generate-client';
 import { ChapterReader } from './ChapterReader';
 import { FeedbackForm } from './FeedbackForm';
 import { Button } from '@/components/ui/button';
-import { Star, CheckCircle, Timer, Sparkles, ArrowRight } from 'lucide-react';
+import { Star, CheckCircle, Timer, Sparkles, ArrowRight, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
 import { clsx } from 'clsx';
 import { Story, Chapter, Feedback } from '@/lib/types';
-
-// Placeholder content for chapters 3–5 — will be replaced by LLM generation
-const MOCK_NEXT_CHAPTERS: Record<number, { title: string; content: string }> = {
-  3: {
-    title: 'Into the Deep',
-    content: `The road narrowed as they pressed deeper into the unknown, each step carrying them further from everything familiar. The weight of what lay ahead settled across their shoulders like a mantle—heavy, unavoidable, and somehow also right.
-
-What had begun as reluctant necessity was becoming something else. Purpose, perhaps. Or at least the shape of it.
-
-The world around them shifted with every mile: the light changed, the sounds changed, the very quality of the air seemed to thicken with significance. They were entering a part of the story where the rules were different. Where the things they thought they knew would be tested.
-
-Neither of them spoke much. There was an understanding between them now that didn't require words—the understanding of two people who have seen enough of each other's reactions to know what the other is thinking. It was not comfort, exactly. But it was something.
-
-By nightfall, they had reached the threshold. It stood before them like a question, like an ending that was also a beginning, and they stood at its edge and looked at each other and made the decision that all the chapters before had been leading toward.
-
-They stepped through. Whatever waited on the other side, they would face it together. That much, at least, was certain.`,
-  },
-  4: {
-    title: 'The Reckoning',
-    content: `Everything they had carried to this point—every choice, every compromise, every moment of doubt—converged in the chamber at the heart of it all.
-
-The antagonist was not what they had expected. These things rarely were. The enemy you imagine is always cleaner, simpler, more satisfying to oppose than the reality you find. What waited for them was complicated and old and had reasons that were, if not justified, at least comprehensible in the way that tragedies are comprehensible: as the product of choices made under impossible conditions, compounding over time.
-
-This did not make it easier. If anything, it made it harder.
-
-The confrontation lasted longer than a fight and shorter than a conversation. Truths were spoken that could not be unsaid. Ground was conceded on both sides. In the end, the resolution was not victory or defeat but something more difficult to name—an arrangement, a transformation, a recognition that the world was not going to return to what it had been before, and that the people standing in it were not either.
-
-They emerged changed. The story would require more of them still—one more chapter, one more crossing. But the character of what lay ahead had shifted.
-
-They knew now what they were doing and why. That knowledge was hard-won and would not be wasted.`,
-  },
-  5: {
-    title: 'What Remains',
-    content: `In the end, it was smaller than they had imagined and larger than they could have prepared for. The ending of a story never looks, from the inside, the way it looks from the outside. There is no swell of music. There is no clean resolution. There is only the thing that happens, and then the moment after it, and then the slow realization that the arc has completed.
-
-They survived. They changed. The world they returned to was the same world they had left—mostly—but they moved through it differently now. You do not walk through a story like this one and come out the same shape you went in. The pressures are too specific, the transformations too thorough.
-
-What they had found, in the end, was not treasure or power or the answer to the question that had started everything. What they had found was harder to name and more durable: a clearer understanding of what they were capable of, and what they were willing to do, and who they would choose to be when the choice was live and costly.
-
-The prophecy, the mission, the threat—these were the container. The contents were something else entirely. The contents were them.
-
-They sat together in the ordinary light of a day that had no business being as peaceful as it was, given everything, and said very little to each other.
-
-After a while, they went on.
-
-There was still more world out there. There always was.`,
-  },
-};
 
 function formatCountdown(isoDate: string): string {
   const diff = new Date(isoDate).getTime() - Date.now();
@@ -126,6 +79,7 @@ export function ChapterPageClient({ story, chapter }: Props) {
   const chapterNum = chapter.number;
   const [submitting, setSubmitting] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
+  const [unlockError, setUnlockError] = useState<string | null>(null);
 
   const isLastChapter = chapterNum >= 5;
   const hasFeedback = chapter.feedback != null;
@@ -153,14 +107,24 @@ export function ChapterPageClient({ story, chapter }: Props) {
 
   const handleUnlockNext = async () => {
     setUnlocking(true);
+    setUnlockError(null);
     const nextNum = chapterNum + 1;
-    const mockChapter = MOCK_NEXT_CHAPTERS[nextNum] ?? {
-      title: `Chapter ${nextNum}`,
-      content: 'The story continues...',
-    };
-    await unlockNextChapter(story.id, mockChapter.title, mockChapter.content);
-    setUnlocking(false);
-    router.push(`/story/${story.id}/chapter/${nextNum}`);
+
+    try {
+      const result = await generateNextChapter(story.id, () => {});
+      const saveResult = await unlockNextChapter(story.id, result.chapterTitle, result.content);
+
+      if ('error' in saveResult) {
+        setUnlockError(saveResult.error);
+        setUnlocking(false);
+        return;
+      }
+
+      router.push(`/story/${story.id}/chapter/${nextNum}`);
+    } catch (err) {
+      setUnlockError(err instanceof Error ? err.message : 'Generation failed. Please try again.');
+      setUnlocking(false);
+    }
   };
 
   return (
@@ -209,23 +173,44 @@ export function ChapterPageClient({ story, chapter }: Props) {
                 </div>
               </div>
             ) : canUnlockNext ? (
-              <div className="flex items-center gap-3 bg-green-900/20 border border-green-700/30 rounded-xl p-4">
-                <Sparkles className="w-5 h-5 text-green-400 flex-shrink-0" />
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-green-300">
-                    Chapter {chapterNum + 1} is ready!
-                  </p>
-                  <p className="text-xs text-zinc-400 mt-0.5">Your next chapter awaits.</p>
+              <div className="space-y-2">
+                <div className="flex items-center gap-3 bg-green-900/20 border border-green-700/30 rounded-xl p-4">
+                  <Sparkles className="w-5 h-5 text-green-400 flex-shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-green-300">
+                      Chapter {chapterNum + 1} is ready!
+                    </p>
+                    <p className="text-xs text-zinc-400 mt-0.5">
+                      {unlocking
+                        ? 'Writing your next chapter — this takes about 30 seconds…'
+                        : 'Your next chapter awaits.'}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    onClick={handleUnlockNext}
+                    disabled={unlocking}
+                    className="bg-green-600 hover:bg-green-500 text-white text-xs gap-1 min-w-[90px]"
+                  >
+                    {unlocking ? (
+                      <>
+                        <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Writing…
+                      </>
+                    ) : (
+                      <>
+                        Read Next
+                        <ArrowRight className="w-3 h-3" />
+                      </>
+                    )}
+                  </Button>
                 </div>
-                <Button
-                  size="sm"
-                  onClick={handleUnlockNext}
-                  disabled={unlocking}
-                  className="bg-green-600 hover:bg-green-500 text-white text-xs gap-1"
-                >
-                  {unlocking ? 'Loading...' : 'Read Next'}
-                  {!unlocking && <ArrowRight className="w-3 h-3" />}
-                </Button>
+                {unlockError && (
+                  <div className="flex items-start gap-2 text-red-400 text-xs px-1">
+                    <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+                    {unlockError}
+                  </div>
+                )}
               </div>
             ) : null}
           </div>

@@ -8,17 +8,18 @@ import { Header } from './Header';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { BookOpen, LayoutDashboard, Library, LogOut, Plus } from 'lucide-react';
 import { clsx } from 'clsx';
-
-const navItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/library', label: 'Library', icon: Library },
-];
+import { t } from '@/lib/i18n';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = session?.user;
+
+  const navItems = [
+    { href: '/dashboard', label: t.nav.dashboard, icon: LayoutDashboard },
+    { href: '/library', label: t.nav.library, icon: Library },
+  ];
 
   const initials =
     user?.name
@@ -50,7 +51,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {/* Logo (desktop) */}
           <div className="hidden lg:flex items-center gap-2 px-6 py-5 border-b border-white/10">
             <BookOpen className="w-6 h-6 text-purple-400" />
-            <span className="font-bold text-xl text-white tracking-tight">Storyforge</span>
+            <span className="font-bold text-xl text-white tracking-tight">{t.app.name}</span>
           </div>
 
           {/* Nav */}
@@ -86,7 +87,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               )}
             >
               <Plus className="w-4 h-4 flex-shrink-0" />
-              New Story
+              {t.nav.newStory}
             </Link>
           </nav>
 
@@ -110,7 +111,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 className="flex items-center gap-2 text-xs text-zinc-400 hover:text-red-400 transition-colors w-full"
               >
                 <LogOut className="w-3.5 h-3.5" />
-                Sign out
+                {t.nav.signOut}
               </button>
             </div>
           )}
@@ -150,7 +151,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           )}
         >
           <Plus className="w-5 h-5" />
-          New
+          {t.nav.newShort}
         </Link>
       </nav>
     </div>

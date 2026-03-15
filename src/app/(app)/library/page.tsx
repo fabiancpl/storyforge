@@ -5,6 +5,7 @@ import { getAllStories } from '@/lib/queries/stories';
 import { StoryCard } from '@/components/story/StoryCard';
 import { Button } from '@/components/ui/button';
 import { Plus, BookOpen } from 'lucide-react';
+import { t } from '@/lib/i18n';
 
 export default async function LibraryPage() {
   const session = await auth();
@@ -22,14 +23,12 @@ export default async function LibraryPage() {
         <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center mx-auto mb-4">
           <BookOpen className="w-7 h-7 text-zinc-500" />
         </div>
-        <h1 className="text-xl font-bold text-white mb-2">No stories yet</h1>
-        <p className="text-zinc-400 text-sm mb-6">
-          Your completed and active stories will appear here.
-        </p>
+        <h1 className="text-xl font-bold text-white mb-2">{t.library.noStories}</h1>
+        <p className="text-zinc-400 text-sm mb-6">{t.library.noStoriesSubtext}</p>
         <Link href="/story/new">
           <Button className="bg-purple-600 hover:bg-purple-500 text-white gap-2">
             <Plus className="w-4 h-4" />
-            Start your first story
+            {t.library.startFirst}
           </Button>
         </Link>
       </div>
@@ -40,15 +39,13 @@ export default async function LibraryPage() {
     <div className="space-y-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight">My Stories</h1>
-          <p className="text-zinc-400 text-sm mt-0.5">
-            {stories.length} {stories.length === 1 ? 'story' : 'stories'} total
-          </p>
+          <h1 className="text-2xl font-extrabold text-white tracking-tight">{t.library.title}</h1>
+          <p className="text-zinc-400 text-sm mt-0.5">{t.library.storiesTotal(stories.length)}</p>
         </div>
         <Link href="/story/new">
           <Button size="sm" className="bg-purple-600 hover:bg-purple-500 text-white gap-2">
             <Plus className="w-4 h-4" />
-            New Story
+            {t.library.newStory}
           </Button>
         </Link>
       </div>
@@ -56,7 +53,7 @@ export default async function LibraryPage() {
       {active.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-3">
-            Active
+            {t.library.sections.active}
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {active.map((story) => (
@@ -69,7 +66,7 @@ export default async function LibraryPage() {
       {completed.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-3">
-            Completed
+            {t.library.sections.completed}
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {completed.map((story) => (
@@ -82,7 +79,7 @@ export default async function LibraryPage() {
       {abandoned.length > 0 && (
         <section>
           <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-3">
-            Abandoned
+            {t.library.sections.abandoned}
           </h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {abandoned.map((story) => (

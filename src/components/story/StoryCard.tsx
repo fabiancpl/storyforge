@@ -9,6 +9,7 @@ import { Progress } from '@/components/ui/progress';
 import { Star, Clock, BookOpen, CheckCircle, XCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { GENRES } from '@/lib/mock-data';
+import { t } from '@/lib/i18n';
 
 interface StoryCardProps {
   story: Story;
@@ -20,27 +21,9 @@ const genreBadgeMap: Record<string, string> = {
   'sci-fi': 'bg-cyan-900/40 text-cyan-300 border-cyan-700/40',
 };
 
-const statusBadgeMap: Record<string, { class: string; icon: React.ReactNode; label: string }> = {
-  active: {
-    class: 'bg-green-900/40 text-green-300 border-green-700/40',
-    icon: <BookOpen className="w-3 h-3" />,
-    label: 'Active',
-  },
-  completed: {
-    class: 'bg-blue-900/40 text-blue-300 border-blue-700/40',
-    icon: <CheckCircle className="w-3 h-3" />,
-    label: 'Completed',
-  },
-  abandoned: {
-    class: 'bg-zinc-800/60 text-zinc-400 border-zinc-600/40',
-    icon: <XCircle className="w-3 h-3" />,
-    label: 'Abandoned',
-  },
-};
-
 function formatCountdown(isoDate: string): string {
   const diff = new Date(isoDate).getTime() - Date.now();
-  if (diff <= 0) return 'Available now';
+  if (diff <= 0) return t.storyCard.availableNow;
   const h = Math.floor(diff / 3600000);
   const m = Math.floor((diff % 3600000) / 60000);
   if (h > 0) return `${h}h ${m}m`;
@@ -48,37 +31,47 @@ function formatCountdown(isoDate: string): string {
 }
 
 function getStoryStatus(story: Story): { label: string; description: string; color: string } {
-  if (story.status === 'completed') return { label: 'Completed', description: 'All 5 chapters read', color: 'text-blue-400' };
-  if (story.status === 'abandoned') return { label: 'Abandoned', description: `Stopped at chapter ${story.currentChapter}`, color: 'text-zinc-400' };
+  if (story.status === 'completed')
+    return { label: t.statusLabels.completed, description: t.storyCard.completedDesc, color: 'text-blue-400' };
+  if (story.status === 'abandoned')
+    return { label: t.statusLabels.abandoned, description: t.storyCard.abandonedDesc(story.currentChapter), color: 'text-zinc-400' };
 
   const currentChapter = story.chapters.find((c) => c.number === story.currentChapter);
   const hasFeedback = currentChapter?.feedback != null;
 
   if (!hasFeedback) {
-    return { label: 'Feedback Required', description: 'Submit feedback to continue', color: 'text-yellow-400' };
+    return {
+      label: t.storyCard.feedbackRequired,
+      description: t.storyCard.feedbackRequiredDesc,
+      color: 'text-yellow-400',
+    };
   }
 
   if (story.nextChapterAvailableAt) {
     const available = new Date(story.nextChapterAvailableAt);
     if (available > new Date()) {
       return {
-        label: 'On Cooldown',
-        description: `Next chapter in ${formatCountdown(story.nextChapterAvailableAt)}`,
+        label: t.storyCard.onCooldown,
+        description: t.storyCard.nextChapterIn(formatCountdown(story.nextChapterAvailableAt)),
         color: 'text-orange-400',
       };
     }
   }
 
   if (story.currentChapter >= 5) {
-    return { label: 'Feedback Required', description: 'Submit final feedback', color: 'text-yellow-400' };
+    return {
+      label: t.storyCard.feedbackRequired,
+      description: t.storyCard.feedbackFinalDesc,
+      color: 'text-yellow-400',
+    };
   }
 
-  return { label: 'Ready', description: 'Next chapter available', color: 'text-green-400' };
+  return { label: t.storyCard.ready, description: t.storyCard.readyDesc, color: 'text-green-400' };
 }
 
 export function StoryCard({ story }: StoryCardProps) {
   const genre = GENRES.find((g) => g.id === story.genre);
-  const statusInfo = statusBadgeMap[story.status];
+  const genreLabel = t.genres[story.genre]?.label ?? genre?.label;
   const storyStatusInfo = getStoryStatus(story);
   const progressPct = (story.currentChapter / 5) * 100;
   const avgRating =
@@ -86,6 +79,26 @@ export function StoryCard({ story }: StoryCardProps) {
       .filter((c) => c.feedback)
       .reduce((sum, c) => sum + (c.feedback?.rating ?? 0), 0) /
       (story.chapters.filter((c) => c.feedback).length || 1);
+
+  const statusBadgeMap: Record<string, { class: string; icon: React.ReactNode; label: string }> = {
+    active: {
+      class: 'bg-green-900/40 text-green-300 border-green-700/40',
+      icon: <BookOpen className="w-3 h-3" />,
+      label: t.statusLabels.active,
+    },
+    completed: {
+      class: 'bg-blue-900/40 text-blue-300 border-blue-700/40',
+      icon: <CheckCircle className="w-3 h-3" />,
+      label: t.statusLabels.completed,
+    },
+    abandoned: {
+      class: 'bg-zinc-800/60 text-zinc-400 border-zinc-600/40',
+      icon: <XCircle className="w-3 h-3" />,
+      label: t.statusLabels.abandoned,
+    },
+  };
+
+  const statusInfo = statusBadgeMap[story.status];
 
   const chapterLink =
     story.status !== 'abandoned'
@@ -105,7 +118,7 @@ export function StoryCard({ story }: StoryCardProps) {
                 variant="outline"
                 className={clsx('text-xs border', genreBadgeMap[story.genre])}
               >
-                {genre?.emoji} {genre?.label}
+                {genre?.emoji} {genreLabel}
               </Badge>
               <Badge
                 variant="outline"
@@ -145,14 +158,11 @@ export function StoryCard({ story }: StoryCardProps) {
         <div>
           <div className="flex justify-between items-center mb-1">
             <span className="text-xs text-zinc-400">
-              Chapter {story.currentChapter} of 5
+              {t.storyCard.chapterOf(story.currentChapter)}
             </span>
             <span className="text-xs text-zinc-500">{Math.round(progressPct)}%</span>
           </div>
-          <Progress
-            value={progressPct}
-            className="h-1.5 bg-zinc-800"
-          />
+          <Progress value={progressPct} className="h-1.5 bg-zinc-800" />
         </div>
 
         {/* Status line */}
@@ -172,7 +182,7 @@ export function StoryCard({ story }: StoryCardProps) {
                 : 'bg-purple-600 hover:bg-purple-500 text-white'
             )}
           >
-            {story.status === 'abandoned' ? 'View Story' : 'Read'}
+            {story.status === 'abandoned' ? t.storyCard.viewStory : t.storyCard.read}
           </Button>
         </Link>
       </CardContent>

@@ -21,6 +21,7 @@ import {
 import { clsx } from 'clsx';
 import { GENRES } from '@/lib/mock-data';
 import { Story } from '@/lib/types';
+import { t } from '@/lib/i18n';
 
 const genreBadgeMap: Record<string, string> = {
   horror: 'bg-red-900/40 text-red-300 border-red-700/40',
@@ -30,7 +31,7 @@ const genreBadgeMap: Record<string, string> = {
 
 function formatCountdown(isoDate: string): string {
   const diff = new Date(isoDate).getTime() - Date.now();
-  if (diff <= 0) return 'Available now';
+  if (diff <= 0) return t.dashboard.status.availableNow;
   const h = Math.floor(diff / 3600000);
   const m = Math.floor((diff % 3600000) / 60000);
   return `${h}h ${m}m`;
@@ -38,6 +39,7 @@ function formatCountdown(isoDate: string): string {
 
 function ActiveStoryCard({ story }: { story: Story }) {
   const genre = GENRES.find((g) => g.id === story.genre);
+  const genreLabel = t.genres[story.genre]?.label ?? genre?.label;
   const currentChapter = story.chapters.find((c) => c.number === story.currentChapter);
   const hasFeedback = currentChapter?.feedback != null;
   const progressPct = (story.currentChapter / 5) * 100;
@@ -60,27 +62,27 @@ function ActiveStoryCard({ story }: { story: Story }) {
   if (!hasFeedback) {
     statusBanner = {
       icon: <AlertCircle className="w-4 h-4" />,
-      text: 'Feedback required',
-      subtext: 'Submit your thoughts on the current chapter to unlock the next one.',
+      text: t.dashboard.status.feedbackRequired,
+      subtext: t.dashboard.status.feedbackSubtext,
       color: 'text-yellow-400',
-      cta: { label: 'Give Feedback', href: `/story/${story.id}/chapter/${story.currentChapter}` },
+      cta: { label: t.dashboard.status.giveFeedback, href: `/story/${story.id}/chapter/${story.currentChapter}` },
     };
   } else if (isComplete) {
     statusBanner = {
       icon: <CheckCircle className="w-4 h-4" />,
-      text: 'Story complete!',
-      subtext: "You've finished all 5 chapters. Start a new story when you're ready.",
+      text: t.dashboard.status.storyComplete,
+      subtext: t.dashboard.status.storyCompleteSubtext,
       color: 'text-blue-400',
-      cta: { label: 'Read Again', href: `/story/${story.id}/chapter/1` },
+      cta: { label: t.dashboard.status.readAgain, href: `/story/${story.id}/chapter/1` },
     };
   } else if (isOnCooldown) {
     statusBanner = {
       icon: <Timer className="w-4 h-4" />,
-      text: `Next chapter in ${formatCountdown(story.nextChapterAvailableAt!)}`,
-      subtext: 'Check back later — your next chapter will be ready soon.',
+      text: t.dashboard.status.nextChapterIn(formatCountdown(story.nextChapterAvailableAt!)),
+      subtext: t.dashboard.status.cooldownSubtext,
       color: 'text-orange-400',
       cta: {
-        label: `Chapter ${story.currentChapter + 1} locked`,
+        label: t.dashboard.status.chapterLocked(story.currentChapter + 1),
         href: `/story/${story.id}/chapter/${story.currentChapter}`,
       },
       ctaDisabled: true,
@@ -88,11 +90,11 @@ function ActiveStoryCard({ story }: { story: Story }) {
   } else {
     statusBanner = {
       icon: <Sparkles className="w-4 h-4" />,
-      text: 'Next chapter ready!',
-      subtext: 'Your new chapter is waiting.',
+      text: t.dashboard.status.nextReady,
+      subtext: t.dashboard.status.nextReadySubtext,
       color: 'text-green-400',
       cta: {
-        label: `Read Chapter ${story.currentChapter + 1}`,
+        label: t.dashboard.status.readChapter(story.currentChapter + 1),
         href: `/story/${story.id}/chapter/${story.currentChapter + 1}`,
       },
     };
@@ -108,12 +110,12 @@ function ActiveStoryCard({ story }: { story: Story }) {
               variant="outline"
               className={clsx('border text-xs', genreBadgeMap[story.genre])}
             >
-              {genre?.emoji} {genre?.label}
+              {genre?.emoji} {genreLabel}
             </Badge>
           </div>
           <Link href={`/story/${story.id}`}>
             <Button variant="ghost" size="sm" className="text-zinc-400 hover:text-white text-xs">
-              Overview
+              {t.dashboard.overview}
             </Button>
           </Link>
         </div>
@@ -135,8 +137,10 @@ function ActiveStoryCard({ story }: { story: Story }) {
         {/* Chapter progress */}
         <div>
           <div className="flex justify-between text-sm mb-2">
-            <span className="text-zinc-300 font-medium">Chapter {story.currentChapter} of 5</span>
-            <span className="text-zinc-500">{Math.round(progressPct)}% complete</span>
+            <span className="text-zinc-300 font-medium">
+              {t.storyCard.chapterOf(story.currentChapter)}
+            </span>
+            <span className="text-zinc-500">{Math.round(progressPct)}%</span>
           </div>
           <div className="flex gap-1 mb-2">
             {Array.from({ length: 5 }, (_, i) => i + 1).map((num) => {
@@ -214,10 +218,10 @@ export default async function DashboardPage() {
       {/* Page header */}
       <div>
         <h1 className="text-2xl font-extrabold text-white tracking-tight">
-          Welcome back, {firstName}
+          {t.dashboard.welcomeBack(firstName)}
         </h1>
         <p className="text-zinc-400 mt-1 text-sm">
-          {isNewUser ? 'Ready to begin your first story?' : 'Your story is waiting.'}
+          {isNewUser ? t.dashboard.firstStoryPrompt : t.dashboard.storyWaiting}
         </p>
       </div>
 
@@ -230,30 +234,18 @@ export default async function DashboardPage() {
                 <BookOpen className="w-6 h-6 text-purple-400" />
               </div>
               <div className="flex-1">
-                <h2 className="text-lg font-semibold text-white mb-1">Start your adventure</h2>
+                <h2 className="text-lg font-semibold text-white mb-1">
+                  {t.dashboard.onboarding.title}
+                </h2>
                 <p className="text-zinc-400 text-sm leading-relaxed mb-4">
-                  Storyforge generates a personalized AI story just for you. Pick a genre, choose
-                  your themes, and receive one new chapter every day. After reading, leave feedback
-                  to shape where the story goes next.
+                  {t.dashboard.onboarding.desc}
                 </p>
                 <ul className="space-y-2.5 mb-6">
                   {[
-                    {
-                      icon: <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />,
-                      text: 'Choose from Horror, Fantasy, or Sci-Fi',
-                    },
-                    {
-                      icon: <Tag className="w-4 h-4 text-cyan-400 flex-shrink-0" />,
-                      text: 'Pick 3–10 keywords that excite you',
-                    },
-                    {
-                      icon: <BookOpen className="w-4 h-4 text-green-400 flex-shrink-0" />,
-                      text: 'Get Chapter 1 instantly — then one per day',
-                    },
-                    {
-                      icon: <MessageSquare className="w-4 h-4 text-yellow-400 flex-shrink-0" />,
-                      text: 'Rate and guide each chapter with feedback',
-                    },
+                    { icon: <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />, text: t.dashboard.onboarding.items[0] },
+                    { icon: <Tag className="w-4 h-4 text-cyan-400 flex-shrink-0" />, text: t.dashboard.onboarding.items[1] },
+                    { icon: <BookOpen className="w-4 h-4 text-green-400 flex-shrink-0" />, text: t.dashboard.onboarding.items[2] },
+                    { icon: <MessageSquare className="w-4 h-4 text-yellow-400 flex-shrink-0" />, text: t.dashboard.onboarding.items[3] },
                   ].map(({ icon, text }) => (
                     <li key={text} className="flex items-center gap-2.5 text-sm text-zinc-300">
                       {icon}
@@ -264,7 +256,7 @@ export default async function DashboardPage() {
                 <Link href="/story/new">
                   <Button className="bg-purple-600 hover:bg-purple-500 text-white gap-2">
                     <Plus className="w-4 h-4" />
-                    Start your first story
+                    {t.dashboard.onboarding.cta}
                   </Button>
                 </Link>
               </div>
@@ -277,9 +269,9 @@ export default async function DashboardPage() {
       {activeStory && (
         <div>
           <div className="flex items-center gap-2 mb-3">
-            <h2 className="text-base font-semibold text-white">Current Story</h2>
+            <h2 className="text-base font-semibold text-white">{t.dashboard.currentStory}</h2>
             <Badge className="bg-green-900/40 text-green-300 border-green-700/40 border text-xs">
-              Active
+              {t.dashboard.activeBadge}
             </Badge>
           </div>
           <ActiveStoryCard story={activeStory} />
@@ -293,11 +285,11 @@ export default async function DashboardPage() {
             <div className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center mx-auto mb-3">
               <Plus className="w-5 h-5 text-zinc-400" />
             </div>
-            <h3 className="text-base font-medium text-white mb-1">No active story</h3>
-            <p className="text-zinc-400 text-sm mb-4">Ready for your next adventure?</p>
+            <h3 className="text-base font-medium text-white mb-1">{t.dashboard.noActiveStory}</h3>
+            <p className="text-zinc-400 text-sm mb-4">{t.dashboard.nextAdventure}</p>
             <Link href="/story/new">
               <Button className="bg-purple-600 hover:bg-purple-500 text-white">
-                Start a new story
+                {t.dashboard.startNew}
               </Button>
             </Link>
           </CardContent>
@@ -307,7 +299,7 @@ export default async function DashboardPage() {
       {/* Recent completed */}
       {recentCompleted && (
         <div>
-          <h2 className="text-base font-semibold text-white mb-3">Recently Completed</h2>
+          <h2 className="text-base font-semibold text-white mb-3">{t.dashboard.recentCompleted}</h2>
           <Card className="bg-zinc-900/60 border-white/10">
             <CardContent className="pt-4 pb-4">
               <div className="flex items-center justify-between gap-4">
@@ -323,12 +315,15 @@ export default async function DashboardPage() {
                         genreBadgeMap[recentCompleted.genre]
                       )}
                     >
-                      {GENRES.find((g) => g.id === recentCompleted.genre)?.label}
+                      {GENRES.find((g) => g.id === recentCompleted.genre)?.emoji}{' '}
+                      {t.genres[recentCompleted.genre]?.label ??
+                        GENRES.find((g) => g.id === recentCompleted.genre)?.label}
                     </Badge>
                   </div>
                   <div className="flex items-center gap-3 text-xs text-zinc-400">
                     <span className="flex items-center gap-1">
-                      <BookOpen className="w-3 h-3" />5 chapters
+                      <BookOpen className="w-3 h-3" />
+                      {t.dashboard.chaptersCount}
                     </span>
                     <span className="flex items-center gap-1">
                       <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
@@ -338,12 +333,14 @@ export default async function DashboardPage() {
                           .reduce((s, c) => s + (c.feedback?.rating ?? 0), 0) /
                         recentCompleted.chapters.filter((c) => c.feedback).length
                       ).toFixed(1)}{' '}
-                      avg
+                      {t.dashboard.avg}
                     </span>
                     {recentCompleted.completedAt && (
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {new Date(recentCompleted.completedAt).toLocaleDateString()}
+                        {new Date(recentCompleted.completedAt).toLocaleDateString(
+                          t.storyOverview.dateLocale
+                        )}
                       </span>
                     )}
                   </div>
@@ -354,7 +351,7 @@ export default async function DashboardPage() {
                     size="sm"
                     className="border-zinc-700 text-zinc-400 hover:text-white flex-shrink-0"
                   >
-                    View
+                    {t.dashboard.view}
                   </Button>
                 </Link>
               </div>

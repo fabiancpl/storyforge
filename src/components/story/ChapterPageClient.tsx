@@ -11,10 +11,11 @@ import { Star, CheckCircle, Timer, Sparkles, ArrowRight, AlertCircle } from 'luc
 import Link from 'next/link';
 import { clsx } from 'clsx';
 import { Story, Chapter, Feedback } from '@/lib/types';
+import { t } from '@/lib/i18n';
 
 function formatCountdown(isoDate: string): string {
   const diff = new Date(isoDate).getTime() - Date.now();
-  if (diff <= 0) return 'Available now';
+  if (diff <= 0) return t.chapter.availableNow;
   const h = Math.floor(diff / 3600000);
   const m = Math.floor((diff % 3600000) / 60000);
   return `${h}h ${m}m`;
@@ -37,33 +38,28 @@ function StarDisplay({ rating }: { rating: number }) {
 }
 
 function FeedbackDisplay({ feedback }: { feedback: Feedback }) {
-  const toneLabel: Record<string, string> = {
-    keep: 'Keep it the same',
-    'more-suspense': 'More suspense',
-    'faster-pace': 'Faster pace',
-    'character-depth': 'More character depth',
-    darker: 'Darker tone',
-    lighter: 'Lighter tone',
-  };
-
   return (
     <div className="bg-zinc-900/60 border border-white/10 rounded-xl p-5 space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-white flex items-center gap-2">
           <CheckCircle className="w-4 h-4 text-green-400" />
-          Your Feedback
+          {t.chapter.yourFeedback}
         </h3>
         <StarDisplay rating={feedback.rating} />
       </div>
       <p className="text-sm text-zinc-300 leading-relaxed italic">&ldquo;{feedback.text}&rdquo;</p>
       {feedback.toneHint && (
         <p className="text-xs text-zinc-500">
-          Tone hint:{' '}
-          <span className="text-zinc-400">{toneLabel[feedback.toneHint] ?? feedback.toneHint}</span>
+          {t.chapter.toneHint}{' '}
+          <span className="text-zinc-400">
+            {t.chapter.toneHints[feedback.toneHint] ?? feedback.toneHint}
+          </span>
         </p>
       )}
       <p className="text-xs text-zinc-600">
-        Submitted {new Date(feedback.submittedAt).toLocaleDateString()}
+        {t.chapter.submitted(
+          new Date(feedback.submittedAt).toLocaleDateString(t.storyOverview.dateLocale)
+        )}
       </p>
     </div>
   );
@@ -148,15 +144,12 @@ export function ChapterPageClient({ story, chapter }: Props) {
               <div className="flex items-center gap-3 bg-blue-900/20 border border-blue-700/30 rounded-xl p-4">
                 <CheckCircle className="w-5 h-5 text-blue-400 flex-shrink-0" />
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-blue-300">Story complete!</p>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    You&apos;ve finished all 5 chapters. Start a new adventure when you&apos;re
-                    ready.
-                  </p>
+                  <p className="text-sm font-semibold text-blue-300">{t.chapter.storyComplete}</p>
+                  <p className="text-xs text-zinc-400 mt-0.5">{t.chapter.storyCompleteSubtext}</p>
                 </div>
                 <Link href="/story/new">
                   <Button size="sm" className="bg-purple-600 hover:bg-purple-500 text-white text-xs">
-                    New Story
+                    {t.chapter.newStory}
                   </Button>
                 </Link>
               </div>
@@ -165,11 +158,9 @@ export function ChapterPageClient({ story, chapter }: Props) {
                 <Timer className="w-5 h-5 text-orange-400 flex-shrink-0" />
                 <div>
                   <p className="text-sm font-semibold text-orange-300">
-                    Next chapter in {formatCountdown(story.nextChapterAvailableAt!)}
+                    {t.chapter.nextChapterIn(formatCountdown(story.nextChapterAvailableAt!))}
                   </p>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    Come back in a bit — your story is being crafted.
-                  </p>
+                  <p className="text-xs text-zinc-400 mt-0.5">{t.chapter.cooldownSubtext}</p>
                 </div>
               </div>
             ) : canUnlockNext ? (
@@ -178,12 +169,10 @@ export function ChapterPageClient({ story, chapter }: Props) {
                   <Sparkles className="w-5 h-5 text-green-400 flex-shrink-0" />
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-green-300">
-                      Chapter {chapterNum + 1} is ready!
+                      {t.chapter.nextReady(chapterNum + 1)}
                     </p>
                     <p className="text-xs text-zinc-400 mt-0.5">
-                      {unlocking
-                        ? 'Writing your next chapter — this takes about 30 seconds…'
-                        : 'Your next chapter awaits.'}
+                      {unlocking ? t.chapter.writingNext : t.chapter.yourNextChapterAwaits}
                     </p>
                   </div>
                   <Button
@@ -195,11 +184,11 @@ export function ChapterPageClient({ story, chapter }: Props) {
                     {unlocking ? (
                       <>
                         <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        Writing…
+                        {t.chapter.writing}
                       </>
                     ) : (
                       <>
-                        Read Next
+                        {t.chapter.readNext}
                         <ArrowRight className="w-3 h-3" />
                       </>
                     )}
@@ -220,8 +209,10 @@ export function ChapterPageClient({ story, chapter }: Props) {
         {story.status !== 'active' && (
           <div className="flex items-center gap-3 bg-zinc-800/40 border border-zinc-700/30 rounded-xl p-4">
             <div>
-              <p className="text-sm font-medium text-zinc-300 capitalize">{story.status} story</p>
-              <p className="text-xs text-zinc-500 mt-0.5">You&apos;re reading an archived story.</p>
+              <p className="text-sm font-medium text-zinc-300 capitalize">
+                {t.chapter.archivedStatus(t.statusLabels[story.status] ?? story.status)}
+              </p>
+              <p className="text-xs text-zinc-500 mt-0.5">{t.chapter.archivedSubtext}</p>
             </div>
             <Link href={`/story/${story.id}`} className="ml-auto">
               <Button
@@ -229,7 +220,7 @@ export function ChapterPageClient({ story, chapter }: Props) {
                 size="sm"
                 className="border-zinc-600 text-zinc-400 hover:text-white text-xs"
               >
-                Story Overview
+                {t.chapter.storyOverview}
               </Button>
             </Link>
           </div>

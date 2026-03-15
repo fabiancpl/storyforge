@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useSession, signIn } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { BookOpen, Clock, Sparkles, MessageSquare } from 'lucide-react';
+import { t } from '@/lib/i18n';
 
 export default function LoginPage() {
   const { status } = useSession();
@@ -45,10 +46,10 @@ export default function LoginPage() {
         </div>
 
         {/* Title */}
-        <h1 className="text-5xl font-extrabold text-white mb-3 tracking-tight">Storyforge</h1>
+        <h1 className="text-5xl font-extrabold text-white mb-3 tracking-tight">{t.app.name}</h1>
         <p className="text-zinc-400 text-lg mb-10 leading-relaxed">
-          One chapter a day.{' '}
-          <span className="text-zinc-300">Your story, your pace.</span>
+          {t.landing.tagline}{' '}
+          <span className="text-zinc-300">{t.landing.taglineHighlight}</span>
         </p>
 
         {/* Feature list */}
@@ -56,18 +57,18 @@ export default function LoginPage() {
           {[
             {
               icon: <Clock className="w-4 h-4 text-purple-400 flex-shrink-0" />,
-              title: 'One chapter per day',
-              desc: 'A new AI-crafted chapter delivered every 20 hours — keeps you savoring the story.',
+              title: t.landing.features.chapterPerDay.title,
+              desc: t.landing.features.chapterPerDay.desc,
             },
             {
               icon: <Sparkles className="w-4 h-4 text-cyan-400 flex-shrink-0" />,
-              title: 'Choose your genre & keywords',
-              desc: 'Pick Horror, Fantasy, or Sci-Fi and select the themes that excite you most.',
+              title: t.landing.features.genreKeywords.title,
+              desc: t.landing.features.genreKeywords.desc,
             },
             {
               icon: <MessageSquare className="w-4 h-4 text-green-400 flex-shrink-0" />,
-              title: 'Your feedback shapes the story',
-              desc: 'Rate each chapter and leave a tone hint — the AI listens and adapts.',
+              title: t.landing.features.feedbackShapes.title,
+              desc: t.landing.features.feedbackShapes.desc,
             },
           ].map(({ icon, title, desc }) => (
             <div key={title} className="flex items-start gap-3">
@@ -103,7 +104,7 @@ export default function LoginPage() {
               d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
             />
           </svg>
-          Sign in with Google
+          {t.landing.signIn}
         </Button>
       </div>
     </div>

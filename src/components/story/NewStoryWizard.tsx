@@ -10,6 +10,7 @@ import { GenreCard } from './GenreCard';
 import { KeywordSelector } from './KeywordSelector';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, Sparkles, Loader2 } from 'lucide-react';
+import { t } from '@/lib/i18n';
 
 interface Props {
   hasActiveStory: boolean;
@@ -25,8 +26,14 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
   const [progress, setProgress] = useState<StreamProgress>({ content: '' });
   const [error, setError] = useState<string | null>(null);
 
-  const genreKeywords = selectedGenre ? KEYWORDS.filter((k) => k.genre === selectedGenre) : [];
+  const genreKeywords = selectedGenre
+    ? KEYWORDS.filter((k) => k.genre === selectedGenre).map((k) => ({
+        ...k,
+        label: t.keywords[k.id] ?? k.label,
+      }))
+    : [];
   const genreInfo = GENRES.find((g) => g.id === selectedGenre);
+  const genreLabel = selectedGenre ? (t.genres[selectedGenre]?.label ?? genreInfo?.label ?? '') : '';
 
   const toggleKeyword = (id: string) => {
     setSelectedKeywords((prev) =>
@@ -41,7 +48,7 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
     setPhase('streaming');
     setProgress({ content: '' });
 
-    const keywords: Keyword[] = KEYWORDS.filter((k) => selectedKeywords.includes(k.id));
+    const keywords: Keyword[] = genreKeywords.filter((k) => selectedKeywords.includes(k.id));
 
     try {
       const result = await generateFirstChapter(selectedGenre, keywords, (p) => {
@@ -79,17 +86,16 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
         <div className="w-16 h-16 rounded-full bg-yellow-900/30 border border-yellow-700/40 flex items-center justify-center mx-auto mb-4">
           <Sparkles className="w-7 h-7 text-yellow-400" />
         </div>
-        <h1 className="text-2xl font-bold text-white mb-2">You have an active story</h1>
+        <h1 className="text-2xl font-bold text-white mb-2">{t.newStory.hasActiveStory}</h1>
         <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
-          Finish or abandon your current story before starting a new one. You can only have one
-          active story at a time.
+          {t.newStory.hasActiveStorySubtext}
         </p>
         <Button
           variant="outline"
           className="border-zinc-700 text-zinc-300 hover:text-white"
           onClick={() => router.push('/dashboard')}
         >
-          Back to Dashboard
+          {t.newStory.backToDashboard}
         </Button>
       </div>
     );
@@ -133,7 +139,7 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
 
         <div className="mt-6 flex items-center gap-2 text-zinc-500 text-sm">
           <Loader2 className="w-4 h-4 animate-spin" />
-          {phase === 'saving' ? 'Saving your story…' : 'Writing your story…'}
+          {phase === 'saving' ? t.newStory.saving : t.newStory.writing}
         </div>
       </div>
     );
@@ -143,9 +149,9 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
     <div className="max-w-2xl mx-auto">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white mb-1">New Story</h1>
+        <h1 className="text-2xl font-bold text-white mb-1">{t.newStory.title}</h1>
         <p className="text-zinc-400 text-sm">
-          Step {step} of 2 — {step === 1 ? 'Choose your genre' : 'Pick your keywords'}
+          {t.newStory.stepLabel(step, step === 1 ? t.newStory.stepGenre : t.newStory.stepKeywords)}
         </p>
         <div className="flex gap-1.5 mt-3">
           {[1, 2].map((s) => (
@@ -163,7 +169,7 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
       {step === 1 && (
         <div>
           <h2 className="text-base font-medium text-zinc-300 mb-4">
-            What kind of story calls to you?
+            {t.newStory.genreQuestion}
           </h2>
           <div className="grid sm:grid-cols-3 gap-4 mb-8">
             {GENRES.map((genre) => (
@@ -180,7 +186,7 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
             disabled={!selectedGenre}
             className="bg-purple-600 hover:bg-purple-500 text-white gap-2 disabled:opacity-40"
           >
-            Continue
+            {t.newStory.continue}
             <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
@@ -202,18 +208,21 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
             </button>
             <div>
               <h2 className="text-base font-medium text-zinc-300">
-                Choose your {genreInfo?.label} themes
+                {t.newStory.chooseThemes(genreLabel)}
               </h2>
-              <p className="text-xs text-zinc-500 mt-0.5">Select 3–10 keywords to shape your story</p>
+              <p className="text-xs text-zinc-500 mt-0.5">{t.newStory.selectKeywords}</p>
             </div>
           </div>
 
           <div className="mb-6 mt-4">
             <div className="flex justify-between items-center mb-3">
               <span className="text-sm text-zinc-400">
-                {selectedKeywords.length} selected
+                {t.newStory.selected(selectedKeywords.length)}
                 {selectedKeywords.length < 3 && (
-                  <span className="text-zinc-600"> (need {3 - selectedKeywords.length} more)</span>
+                  <span className="text-zinc-600">
+                    {' '}
+                    {t.newStory.needMore(3 - selectedKeywords.length)}
+                  </span>
                 )}
               </span>
               {selectedKeywords.length > 0 && (
@@ -221,7 +230,7 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
                   onClick={() => setSelectedKeywords([])}
                   className="text-xs text-zinc-600 hover:text-zinc-400 transition-colors"
                 >
-                  Clear all
+                  {t.newStory.clearAll}
                 </button>
               )}
             </div>
@@ -244,17 +253,17 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
               {generating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Creating your story…
+                  {t.newStory.generating}
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  Generate Story
+                  {t.newStory.generate}
                 </>
               )}
             </Button>
             {selectedKeywords.length < 3 && (
-              <span className="text-xs text-zinc-500">Select at least 3 keywords</span>
+              <span className="text-xs text-zinc-500">{t.newStory.selectAtLeast3}</span>
             )}
           </div>
         </div>

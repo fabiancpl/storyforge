@@ -2,11 +2,14 @@ import Anthropic from '@anthropic-ai/sdk';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { Genre, Keyword, Story } from './types';
+import { t } from './i18n';
 
 function loadSystemPrompt(): string {
-  const promptPath =
-    process.env.STORY_PROMPT_FILE ?? join(process.cwd(), 'prompts/story.md');
-  return readFileSync(promptPath, 'utf-8');
+  if (process.env.STORY_PROMPT_FILE) {
+    return readFileSync(process.env.STORY_PROMPT_FILE, 'utf-8');
+  }
+  const locale = process.env.NEXT_PUBLIC_APP_LOCALE ?? 'en';
+  return readFileSync(join(process.cwd(), `prompts/story.${locale}.md`), 'utf-8');
 }
 
 function getModel(): string {
@@ -14,29 +17,24 @@ function getModel(): string {
 }
 
 function buildFirstChapterPrompt(genre: Genre, keywords: Keyword[]): string {
+  const p = t.promptLabels;
   const keywordList = keywords.map((k) => k.label).join(' · ');
-  return `Genre: ${genre}\nKeywords: ${keywordList}\n\nWrite the story title and Chapter 1.`;
+  return `${p.genre}: ${genre}\n${p.keywords}: ${keywordList}\n\n${p.writeFirstChapter}`;
 }
 
 function buildNextChapterPrompt(story: Story, chapterNumber: number): string {
+  const p = t.promptLabels;
   const keywordList = story.keywords.map((k) => k.label).join(' · ');
 
   const previousChapters = story.chapters
     .filter((c) => c.number < chapterNumber)
     .map((c) => {
-      let section = `Chapter ${c.number} — ${c.title}:\n${c.content}`;
+      let section = `${p.chapterOf(c.number)} — ${c.title}:\n${c.content}`;
       if (c.feedback) {
-        section += `\n\nReader feedback (${c.feedback.rating}/5 stars): "${c.feedback.text}"`;
+        section += `\n\n${p.readerFeedback(c.feedback.rating)}: "${c.feedback.text}"`;
         if (c.feedback.toneHint) {
-          const toneLabels: Record<string, string> = {
-            keep: 'Keep it the same',
-            'more-suspense': 'More suspense',
-            'faster-pace': 'Faster pace',
-            'character-depth': 'More character depth',
-            darker: 'Darker tone',
-            lighter: 'Lighter tone',
-          };
-          section += `\nTone hint for next chapter: ${toneLabels[c.feedback.toneHint] ?? c.feedback.toneHint}`;
+          const label = p.toneHints[c.feedback.toneHint] ?? c.feedback.toneHint;
+          section += `\n${p.toneHintLabel}: ${label}`;
         }
       }
       return section;
@@ -44,15 +42,15 @@ function buildNextChapterPrompt(story: Story, chapterNumber: number): string {
     .join('\n\n---\n\n');
 
   return [
-    `Genre: ${story.genre}`,
-    `Keywords: ${keywordList}`,
-    `Story title: ${story.title}`,
-    `Writing: Chapter ${chapterNumber} of 5`,
+    `${p.genre}: ${story.genre}`,
+    `${p.keywords}: ${keywordList}`,
+    `${p.storyTitle}: ${story.title}`,
+    `Writing: ${p.chapterOf(chapterNumber)}`,
     '',
-    'Previous chapters:',
+    `${p.previousChapters}:`,
     previousChapters,
     '',
-    `Now write Chapter ${chapterNumber}.`,
+    p.writeChapter(chapterNumber),
   ].join('\n');
 }
 

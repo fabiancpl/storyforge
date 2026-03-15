@@ -93,5 +93,13 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - Card pattern: `bg-zinc-900/60 border border-white/10 rounded-xl`
 - shadcn/ui v4 uses base-ui primitives — no `asChild` prop on `DropdownMenuTrigger`; `Select` `onValueChange` accepts `string | null`
 
-## Planned Next Steps
-1. Bilingual support — English and Spanish
+## Internationalization (i18n)
+
+Language is controlled by the `NEXT_PUBLIC_APP_LOCALE` env var (`en` or `es`). Rebuild required after changing.
+
+- **Translation files**: `src/lib/i18n/locales/en.ts` and `src/lib/i18n/locales/es.ts`
+- **i18n module**: `src/lib/i18n/index.ts` — exports `t` (typed translations) and `locale`
+- **Usage**: `import { t } from '@/lib/i18n'` in any server or client component
+- **Story prompts**: `prompts/story.en.md` and `prompts/story.es.md` — locale-specific system prompts selected at runtime in `src/lib/claude.ts`
+- **Override**: `STORY_PROMPT_FILE` env var takes precedence over locale-based selection (add new locales by creating `prompts/story.{locale}.md`)
+- **Keyword labels**: New keywords stored with their translated label at story creation time

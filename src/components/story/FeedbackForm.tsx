@@ -12,21 +12,13 @@ import {
 } from '@/components/ui/select';
 import { Star } from 'lucide-react';
 import { clsx } from 'clsx';
+import { t } from '@/lib/i18n';
 
 interface FeedbackFormProps {
   onSubmit: (data: { rating: number; text: string; toneHint?: string }) => void;
   isLastChapter: boolean;
   loading?: boolean;
 }
-
-const TONE_HINTS = [
-  { value: 'keep', label: 'Keep it the same' },
-  { value: 'more-suspense', label: 'More suspense' },
-  { value: 'faster-pace', label: 'Faster pace' },
-  { value: 'character-depth', label: 'More character depth' },
-  { value: 'darker', label: 'Darker tone' },
-  { value: 'lighter', label: 'Lighter tone' },
-];
 
 export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormProps) {
   const [rating, setRating] = useState(0);
@@ -37,9 +29,9 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
 
   const validate = () => {
     const newErrors: { rating?: string; text?: string } = {};
-    if (rating === 0) newErrors.rating = 'Please select a star rating';
-    if (text.trim().length < 10) newErrors.text = 'Feedback must be at least 10 characters';
-    if (text.trim().length > 500) newErrors.text = 'Feedback must be under 500 characters';
+    if (rating === 0) newErrors.rating = t.feedback.errors.ratingRequired;
+    if (text.trim().length < 10) newErrors.text = t.feedback.errors.textTooShort;
+    if (text.trim().length > 500) newErrors.text = t.feedback.errors.textTooLong;
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -62,17 +54,15 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
       className="bg-zinc-900/60 border border-white/10 rounded-xl p-6 space-y-5"
     >
       <div>
-        <h3 className="text-lg font-semibold text-white mb-1">Leave your feedback</h3>
+        <h3 className="text-lg font-semibold text-white mb-1">{t.feedback.title}</h3>
         <p className="text-sm text-zinc-400">
-          {isLastChapter
-            ? 'You\'ve finished the story! Share your final thoughts.'
-            : 'Your feedback shapes the next chapter.'}
+          {isLastChapter ? t.feedback.lastChapterSubtext : t.feedback.normalSubtext}
         </p>
       </div>
 
       {/* Star Rating */}
       <div>
-        <label className="text-sm font-medium text-zinc-300 block mb-2">Rating *</label>
+        <label className="text-sm font-medium text-zinc-300 block mb-2">{t.feedback.rating}</label>
         <div className="flex items-center gap-0.5">
           {[1, 2, 3, 4, 5].map((star) => (
             <button
@@ -96,7 +86,7 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
           ))}
           {rating > 0 && (
             <span className="ml-1 text-sm text-zinc-400 self-center">
-              {['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent'][rating]}
+              {t.feedback.ratingLabels[rating]}
             </span>
           )}
         </div>
@@ -106,12 +96,12 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
       {/* Text Feedback */}
       <div>
         <label className="text-sm font-medium text-zinc-300 block mb-2">
-          Your thoughts *
+          {t.feedback.thoughts}
         </label>
         <Textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="What did you think of this chapter? What worked, what didn't?"
+          placeholder={t.feedback.placeholder}
           className="bg-zinc-800/60 border-white/10 text-white placeholder:text-zinc-500 resize-none min-h-[100px] focus:border-purple-500"
           maxLength={500}
         />
@@ -136,15 +126,18 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
       {!isLastChapter && (
         <div>
           <label className="text-sm font-medium text-zinc-300 block mb-2">
-            Tone hint for next chapter <span className="text-zinc-500">(optional)</span>
+            {t.feedback.toneHintLabel}{' '}
+            <span className="text-zinc-500">{t.feedback.toneHintOptional}</span>
           </label>
           <Select value={toneHint} onValueChange={(v) => setToneHint(v ?? '')}>
             <SelectTrigger className="bg-zinc-800/60 border-white/10 text-white focus:border-purple-500 w-full sm:w-72">
-              <SelectValue placeholder="Choose a direction..." />
+              <SelectValue placeholder={t.feedback.choosePlaceholder} />
             </SelectTrigger>
             <SelectContent className="bg-zinc-900 border-white/10 text-white">
-              <SelectItem value="none" className="hover:bg-white/5 focus:bg-white/10">No preference</SelectItem>
-              {TONE_HINTS.map((hint) => (
+              <SelectItem value="none" className="hover:bg-white/5 focus:bg-white/10">
+                {t.feedback.noPreference}
+              </SelectItem>
+              {t.feedback.toneHints.map((hint) => (
                 <SelectItem
                   key={hint.value}
                   value={hint.value}
@@ -163,7 +156,11 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
         disabled={loading}
         className="w-full bg-purple-600 hover:bg-purple-500 text-white font-medium h-11"
       >
-        {loading ? 'Submitting...' : isLastChapter ? 'Submit Final Review' : 'Submit Feedback'}
+        {loading
+          ? t.feedback.submitting
+          : isLastChapter
+            ? t.feedback.submitFinal
+            : t.feedback.submit}
       </Button>
     </form>
   );

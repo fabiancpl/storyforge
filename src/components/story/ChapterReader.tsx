@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { CheckCircle, Lock, Circle, ArrowLeft, ArrowRight } from 'lucide-react';
 import { clsx } from 'clsx';
 import { GENRES } from '@/lib/mock-data';
+import { t } from '@/lib/i18n';
 
 interface ChapterReaderProps {
   story: Story;
@@ -22,6 +23,7 @@ const genreBadgeMap: Record<string, string> = {
 
 export function ChapterReader({ story, chapter, children }: ChapterReaderProps) {
   const genre = GENRES.find((g) => g.id === story.genre);
+  const genreLabel = t.genres[story.genre]?.label ?? genre?.label;
 
   return (
     <div className="max-w-2xl mx-auto">
@@ -32,7 +34,7 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
           className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors -ml-1.5 px-1.5 py-1.5 rounded-md hover:bg-white/5"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Dashboard
+          {t.chapterReader.backToDashboard}
         </Link>
       </div>
 
@@ -40,7 +42,7 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-3 flex-wrap">
           <Badge variant="outline" className={clsx('border', genreBadgeMap[story.genre])}>
-            {genre?.emoji} {genre?.label}
+            {genre?.emoji} {genreLabel}
           </Badge>
           <span className="text-zinc-500 text-sm">·</span>
           <span className="text-zinc-400 text-sm">{story.title}</span>
@@ -74,12 +76,12 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
                     ) : (
                       <Circle className="w-3.5 h-3.5" />
                     )}
-                    Ch.{num}
+                    {t.chapterReader.chapterLabel(num)}
                   </Link>
                 ) : (
                   <span className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs text-zinc-600 cursor-not-allowed min-h-[36px]">
                     <Lock className="w-3.5 h-3.5" />
-                    Ch.{num}
+                    {t.chapterReader.chapterLabel(num)}
                   </span>
                 )}
               </div>
@@ -91,10 +93,10 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
       {/* Chapter content */}
       <article className="mb-12">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white mb-2 leading-tight tracking-tight">
-          Chapter {chapter.number}: {chapter.title}
+          {t.chapterReader.chapterTitle(chapter.number, chapter.title)}
         </h1>
         <p className="text-zinc-500 text-sm mb-10 font-medium">
-          {new Date(chapter.unlockedAt).toLocaleDateString('en-US', {
+          {new Date(chapter.unlockedAt).toLocaleDateString(t.storyOverview.dateLocale, {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
@@ -123,7 +125,7 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
           <Link href={`/story/${story.id}/chapter/${chapter.number - 1}`} className="flex-1 sm:flex-none">
             <Button variant="outline" className="w-full sm:w-auto border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 gap-2">
               <ArrowLeft className="w-4 h-4" />
-              Chapter {chapter.number - 1}
+              {t.chapterReader.chapterLabel(chapter.number - 1)}
             </Button>
           </Link>
         ) : (
@@ -132,7 +134,7 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
         {chapter.number < story.currentChapter && chapter.feedback != null ? (
           <Link href={`/story/${story.id}/chapter/${chapter.number + 1}`} className="flex-1 sm:flex-none">
             <Button variant="outline" className="w-full sm:w-auto border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 gap-2">
-              Chapter {chapter.number + 1}
+              {t.chapterReader.chapterLabel(chapter.number + 1)}
               <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>

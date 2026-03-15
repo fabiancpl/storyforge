@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, CheckCircle, Lock, Star, MessageSquare } from 'lucide-react';
 import { clsx } from 'clsx';
 import { GENRES } from '@/lib/mock-data';
+import { t } from '@/lib/i18n';
 
 const genreBadgeMap: Record<string, string> = {
   horror: 'bg-red-900/40 text-red-300 border-red-700/40',
@@ -34,6 +35,7 @@ export default async function StoryOverviewPage({
   if (!story) notFound();
 
   const genre = GENRES.find((g) => g.id === story.genre);
+  const genreLabel = t.genres[story.genre]?.label ?? genre?.label;
   const ratedChapters = story.chapters.filter((c) => c.feedback);
   const avgRating =
     ratedChapters.length > 0
@@ -49,7 +51,7 @@ export default async function StoryOverviewPage({
           className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Library
+          {t.storyOverview.backToLibrary}
         </Link>
       </div>
 
@@ -69,13 +71,13 @@ export default async function StoryOverviewPage({
 
         <div className="flex flex-wrap gap-2 mb-4">
           <Badge variant="outline" className={clsx('border', genreBadgeMap[story.genre])}>
-            {genre?.emoji} {genre?.label}
+            {genre?.emoji} {genreLabel}
           </Badge>
           <Badge
             variant="outline"
-            className={clsx('border capitalize', statusBadgeMap[story.status])}
+            className={clsx('border', statusBadgeMap[story.status])}
           >
-            {story.status}
+            {t.statusLabels[story.status] ?? story.status}
           </Badge>
         </div>
 
@@ -92,16 +94,16 @@ export default async function StoryOverviewPage({
         </div>
 
         <p className="text-xs text-zinc-500 mt-3">
-          Started{' '}
-          {new Date(story.startedAt).toLocaleDateString('en-US', {
+          {t.storyOverview.started}{' '}
+          {new Date(story.startedAt).toLocaleDateString(t.storyOverview.dateLocale, {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
           })}
           {story.completedAt && (
             <>
-              {' '}· Completed{' '}
-              {new Date(story.completedAt).toLocaleDateString('en-US', {
+              {' '}·{' '}{t.storyOverview.completed}{' '}
+              {new Date(story.completedAt).toLocaleDateString(t.storyOverview.dateLocale, {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
@@ -113,7 +115,7 @@ export default async function StoryOverviewPage({
 
       {/* Chapter list */}
       <div>
-        <h2 className="text-base font-semibold text-white mb-3">Chapters</h2>
+        <h2 className="text-base font-semibold text-white mb-3">{t.storyOverview.chapters}</h2>
         <div className="space-y-2">
           {Array.from({ length: 5 }, (_, i) => i + 1).map((num) => {
             const chapter = story.chapters.find((c) => c.number === num);
@@ -148,7 +150,9 @@ export default async function StoryOverviewPage({
                     <>
                       <p className="text-sm font-medium text-white truncate">{chapter.title}</p>
                       <p className="text-xs text-zinc-500 mt-0.5">
-                        {new Date(chapter.unlockedAt).toLocaleDateString()}
+                        {new Date(chapter.unlockedAt).toLocaleDateString(
+                          t.storyOverview.dateLocale
+                        )}
                         {hasFeedback && chapter.feedback && (
                           <span className="ml-2 inline-flex items-center gap-1 text-yellow-400/80">
                             <Star className="w-2.5 h-2.5 fill-current" />
@@ -158,7 +162,7 @@ export default async function StoryOverviewPage({
                       </p>
                     </>
                   ) : (
-                    <p className="text-sm text-zinc-600">Locked</p>
+                    <p className="text-sm text-zinc-600">{t.storyOverview.locked}</p>
                   )}
                 </div>
 
@@ -172,7 +176,7 @@ export default async function StoryOverviewPage({
                           variant="ghost"
                           className="text-xs text-zinc-400 hover:text-white h-7 px-2"
                         >
-                          Read
+                          {t.storyOverview.read}
                         </Button>
                       </Link>
                     </>
@@ -184,7 +188,7 @@ export default async function StoryOverviewPage({
                           size="sm"
                           className="text-xs bg-purple-600 hover:bg-purple-500 text-white h-7 px-2"
                         >
-                          {story.status === 'active' ? 'Continue' : 'Read'}
+                          {story.status === 'active' ? t.storyOverview.continue : t.storyOverview.read}
                         </Button>
                       </Link>
                     </>

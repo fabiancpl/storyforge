@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LogOut, BookOpen } from 'lucide-react';
+import { t } from '@/lib/i18n';
 
 interface HeaderProps {
   sidebarOpen?: boolean;
@@ -43,7 +44,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
         </button>
         <div className="flex items-center gap-2 lg:hidden">
           <BookOpen className="w-5 h-5 text-purple-400" />
-          <span className="font-bold text-white tracking-tight">Storyforge</span>
+          <span className="font-bold text-white tracking-tight">{t.app.name}</span>
         </div>
       </div>
 
@@ -67,7 +68,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
               className="text-red-400 hover:text-red-300 hover:bg-red-900/20 cursor-pointer"
             >
               <LogOut className="w-4 h-4 mr-2" />
-              Sign out
+              {t.nav.signOut}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

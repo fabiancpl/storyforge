@@ -21,7 +21,7 @@ export const GENRES: GenreInfo[] = [
     label: 'Fantasy',
     description: 'Epic quests, magical realms, and legends waiting to be written.',
     emoji: '🐉',
-    color: 'purple',
+    color: 'amber',
   },
   {
     id: 'sci-fi',

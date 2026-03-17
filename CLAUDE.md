@@ -83,12 +83,12 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - **Model**: `process.env.STORY_MODEL ?? 'claude-sonnet-4-6'`
 
 ### Static Content (`src/lib/mock-data.ts`)
-- 3 genres: Horror (red), Fantasy (purple), Sci-Fi (cyan)
+- 3 genres: Horror (red), Fantasy (amber), Sci-Fi (cyan)
 - 10 keywords per genre (used as static config, not mocked DB data)
 
 ### Design Conventions
 - Dark theme only (no toggle) — `<html class="dark">` set at root
-- Genre color palette: `red-*` Horror, `purple-*` Fantasy, `cyan-*` Sci-Fi
+- Genre color palette: `red-*` Horror, `amber-*` Fantasy, `cyan-*` Sci-Fi
 - Status colors: green=active, blue=completed, yellow=feedback pending, orange=cooldown
 - Card pattern: `bg-zinc-900/60 border border-white/10 rounded-xl`
 - shadcn/ui v4 uses base-ui primitives — no `asChild` prop on `DropdownMenuTrigger`; `Select` `onValueChange` accepts `string | null`

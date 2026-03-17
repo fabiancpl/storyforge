@@ -12,13 +12,13 @@ interface KeywordSelectorProps {
 
 const activeColorMap: Record<string, string> = {
   red: 'bg-red-600/30 border-red-400 text-red-200',
-  purple: 'bg-purple-600/30 border-purple-400 text-purple-200',
+  amber: 'bg-amber-600/30 border-amber-400 text-amber-200',
   cyan: 'bg-cyan-600/30 border-cyan-400 text-cyan-200',
 };
 
 const hoverMap: Record<string, string> = {
   red: 'hover:border-red-500/60 hover:text-red-300',
-  purple: 'hover:border-purple-500/60 hover:text-purple-300',
+  amber: 'hover:border-amber-500/60 hover:text-amber-300',
   cyan: 'hover:border-cyan-500/60 hover:text-cyan-300',
 };
 

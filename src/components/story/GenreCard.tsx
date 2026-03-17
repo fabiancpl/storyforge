@@ -13,25 +13,25 @@ interface GenreCardProps {
 
 const colorMap: Record<string, string> = {
   red: 'border-red-500/60 bg-red-900/20 shadow-red-900/20',
-  purple: 'border-purple-500/60 bg-purple-900/20 shadow-purple-900/20',
+  amber: 'border-amber-500/60 bg-amber-900/20 shadow-amber-900/20',
   cyan: 'border-cyan-500/60 bg-cyan-900/20 shadow-cyan-900/20',
 };
 
 const hoverMap: Record<string, string> = {
   red: 'hover:border-red-400/70 hover:bg-red-900/30',
-  purple: 'hover:border-purple-400/70 hover:bg-purple-900/30',
+  amber: 'hover:border-amber-400/70 hover:bg-amber-900/30',
   cyan: 'hover:border-cyan-400/70 hover:bg-cyan-900/30',
 };
 
 const selectedRingMap: Record<string, string> = {
   red: 'ring-2 ring-red-500',
-  purple: 'ring-2 ring-purple-500',
+  amber: 'ring-2 ring-amber-500',
   cyan: 'ring-2 ring-cyan-500',
 };
 
 const labelColorMap: Record<string, string> = {
   red: 'text-red-400',
-  purple: 'text-purple-400',
+  amber: 'text-amber-400',
   cyan: 'text-cyan-400',
 };
 

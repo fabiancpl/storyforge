@@ -82,9 +82,11 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - **System prompt**: `prompts/story.md` (project root) — loaded at runtime with `fs.readFileSync`. Override with `STORY_PROMPT_FILE` env var (absolute path) to swap prompts per environment without a code deploy. Do NOT put long system prompts in `.env` — use `.md` files.
 - **Model**: `process.env.STORY_MODEL ?? 'claude-sonnet-4-6'`
 
-### Static Content (`src/lib/mock-data.ts`)
-- 3 genres: Horror (red), Fantasy (amber), Sci-Fi (cyan)
-- 10 keywords per genre (used as static config, not mocked DB data)
+### Static Content (i18n locale files)
+- 3 genres and 10 keywords per genre live in `src/lib/i18n/locales/en.ts` and `es.ts` — not in a separate data file
+- `t.genres` is a `GenreInfo[]` array (id, label, description, emoji, color) — iterate directly, look up with `.find()`
+- `t.keywords` is a `Record<string, string>` (id → label) — keyword IDs follow the pattern `{genre}-{1..10}` (e.g. `horror-1`, `sci-fi-3`)
+- `GenreInfo` interface is defined in `src/lib/types.ts`
 
 ### Design Conventions
 - Dark theme only (no toggle) — `<html class="dark">` set at root

@@ -1,3 +1,5 @@
+import type { Genre, GenreInfo } from '@/lib/types';
+
 export const en = {
   locale: 'en' as 'en' | 'es',
   app: { name: 'Storyforge' },
@@ -185,20 +187,11 @@ export const en = {
     ],
   },
 
-  genres: {
-    horror: {
-      label: 'Horror',
-      description: 'Dark secrets, supernatural dread, and things that go bump in the night.',
-    },
-    fantasy: {
-      label: 'Fantasy',
-      description: 'Epic quests, magical realms, and legends waiting to be written.',
-    },
-    'sci-fi': {
-      label: 'Sci-Fi',
-      description: 'Distant galaxies, rogue AIs, and futures both wondrous and terrifying.',
-    },
-  } as Record<string, { label: string; description: string }>,
+  genres: [
+    { id: 'horror' as Genre, label: 'Horror', description: 'Dark secrets, supernatural dread, and things that go bump in the night.', emoji: '🩸', color: 'red' },
+    { id: 'fantasy' as Genre, label: 'Fantasy', description: 'Epic quests, magical realms, and legends waiting to be written.', emoji: '🐉', color: 'amber' },
+    { id: 'sci-fi' as Genre, label: 'Sci-Fi', description: 'Distant galaxies, rogue AIs, and futures both wondrous and terrifying.', emoji: '🚀', color: 'cyan' },
+  ] as GenreInfo[],
 
   keywords: {
     'horror-1': 'Haunted House',
@@ -219,18 +212,18 @@ export const en = {
     'fantasy-6': 'Ancient Artifact',
     'fantasy-7': 'Political Intrigue',
     'fantasy-8': 'Forbidden Love',
-    'fantasy-9': 'Sacred Bond',
-    'fantasy-10': 'Cursed Heir',
-    'sci-fi-1': 'Rogue AI',
-    'sci-fi-2': 'Space Station',
+    'fantasy-9': 'Shape-shifter',
+    'fantasy-10': 'Chosen One',
+    'sci-fi-1': 'Space Exploration',
+    'sci-fi-2': 'Artificial Intelligence',
     'sci-fi-3': 'Time Travel',
     'sci-fi-4': 'Alien Contact',
-    'sci-fi-5': 'Neural Implant',
-    'sci-fi-6': 'Dystopian City',
-    'sci-fi-7': 'Quantum Anomaly',
-    'sci-fi-8': 'Clone Conspiracy',
-    'sci-fi-9': 'Parallel Universe',
-    'sci-fi-10': 'Memory Theft',
+    'sci-fi-5': 'Dystopian Government',
+    'sci-fi-6': 'Genetic Engineering',
+    'sci-fi-7': 'Virtual Reality',
+    'sci-fi-8': 'Post-Apocalyptic',
+    'sci-fi-9': 'Cyberpunk City',
+    'sci-fi-10': 'Rogue Experiment',
   } as Record<string, string>,
 
   statusLabels: {

@@ -8,7 +8,6 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Star, Clock, BookOpen, CheckCircle, XCircle } from 'lucide-react';
 import { clsx } from 'clsx';
-import { GENRES } from '@/lib/mock-data';
 import { t } from '@/lib/i18n';
 
 interface StoryCardProps {
@@ -70,8 +69,8 @@ function getStoryStatus(story: Story): { label: string; description: string; col
 }
 
 export function StoryCard({ story }: StoryCardProps) {
-  const genre = GENRES.find((g) => g.id === story.genre);
-  const genreLabel = t.genres[story.genre]?.label ?? genre?.label;
+  const genre = t.genres.find((g) => g.id === story.genre);
+  const genreLabel = genre?.label;
   const storyStatusInfo = getStoryStatus(story);
   const progressPct = (story.currentChapter / 5) * 100;
   const avgRating =

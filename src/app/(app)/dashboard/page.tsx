@@ -19,7 +19,6 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { clsx } from 'clsx';
-import { GENRES } from '@/lib/mock-data';
 import { Story } from '@/lib/types';
 import { t } from '@/lib/i18n';
 
@@ -38,8 +37,8 @@ function formatCountdown(isoDate: string): string {
 }
 
 function ActiveStoryCard({ story }: { story: Story }) {
-  const genre = GENRES.find((g) => g.id === story.genre);
-  const genreLabel = t.genres[story.genre]?.label ?? genre?.label;
+  const genre = t.genres.find((g) => g.id === story.genre);
+  const genreLabel = genre?.label;
   const currentChapter = story.chapters.find((c) => c.number === story.currentChapter);
   const hasFeedback = currentChapter?.feedback != null;
   const progressPct = (story.currentChapter / 5) * 100;
@@ -315,9 +314,8 @@ export default async function DashboardPage() {
                         genreBadgeMap[recentCompleted.genre]
                       )}
                     >
-                      {GENRES.find((g) => g.id === recentCompleted.genre)?.emoji}{' '}
-                      {t.genres[recentCompleted.genre]?.label ??
-                        GENRES.find((g) => g.id === recentCompleted.genre)?.label}
+                      {t.genres.find((g) => g.id === recentCompleted.genre)?.emoji}{' '}
+                      {t.genres.find((g) => g.id === recentCompleted.genre)?.label}
                     </Badge>
                   </div>
                   <div className="flex items-center gap-3 text-xs text-zinc-400">

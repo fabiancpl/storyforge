@@ -1,4 +1,12 @@
 export type Genre = 'horror' | 'fantasy' | 'sci-fi';
+
+export interface GenreInfo {
+  id: Genre;
+  label: string;
+  description: string;
+  emoji: string;
+  color: string;
+}
 export type StoryStatus = 'active' | 'completed' | 'abandoned';
 
 export interface Keyword {

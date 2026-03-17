@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, CheckCircle, Lock, Star, MessageSquare } from 'lucide-react';
 import { clsx } from 'clsx';
-import { GENRES } from '@/lib/mock-data';
 import { t } from '@/lib/i18n';
 
 const genreBadgeMap: Record<string, string> = {
@@ -34,8 +33,8 @@ export default async function StoryOverviewPage({
 
   if (!story) notFound();
 
-  const genre = GENRES.find((g) => g.id === story.genre);
-  const genreLabel = t.genres[story.genre]?.label ?? genre?.label;
+  const genre = t.genres.find((g) => g.id === story.genre);
+  const genreLabel = genre?.label;
   const ratedChapters = story.chapters.filter((c) => c.feedback);
   const avgRating =
     ratedChapters.length > 0

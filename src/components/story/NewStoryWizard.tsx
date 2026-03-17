@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { startStory } from '@/lib/actions/story';
-import { GENRES, KEYWORDS } from '@/lib/mock-data';
 import { Genre, Keyword } from '@/lib/types';
 import { generateFirstChapter, StreamProgress } from '@/lib/generate-client';
 import { GenreCard } from './GenreCard';
@@ -26,14 +25,15 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
   const [progress, setProgress] = useState<StreamProgress>({ content: '' });
   const [error, setError] = useState<string | null>(null);
 
-  const genreKeywords = selectedGenre
-    ? KEYWORDS.filter((k) => k.genre === selectedGenre).map((k) => ({
-        ...k,
-        label: t.keywords[k.id] ?? k.label,
+  const genreKeywords: Keyword[] = selectedGenre
+    ? Array.from({ length: 10 }, (_, i) => ({
+        id: `${selectedGenre}-${i + 1}`,
+        genre: selectedGenre,
+        label: t.keywords[`${selectedGenre}-${i + 1}`] ?? '',
       }))
     : [];
-  const genreInfo = GENRES.find((g) => g.id === selectedGenre);
-  const genreLabel = selectedGenre ? (t.genres[selectedGenre]?.label ?? genreInfo?.label ?? '') : '';
+  const genreInfo = t.genres.find((g) => g.id === selectedGenre);
+  const genreLabel = genreInfo?.label ?? '';
 
   const toggleKeyword = (id: string) => {
     setSelectedKeywords((prev) =>
@@ -172,7 +172,7 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
             {t.newStory.genreQuestion}
           </h2>
           <div className="grid sm:grid-cols-3 gap-4 mb-8">
-            {GENRES.map((genre) => (
+            {t.genres.map((genre) => (
               <GenreCard
                 key={genre.id}
                 genre={genre}
@@ -238,7 +238,7 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
               keywords={genreKeywords}
               selected={selectedKeywords}
               onToggle={toggleKeyword}
-              genreColor={genreInfo?.color ?? 'purple'}
+              genreColor={genreInfo?.color ?? ''}
             />
           </div>
 

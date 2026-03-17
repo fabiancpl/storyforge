@@ -6,7 +6,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CheckCircle, Lock, Circle, ArrowLeft, ArrowRight } from 'lucide-react';
 import { clsx } from 'clsx';
-import { GENRES } from '@/lib/mock-data';
 import { t } from '@/lib/i18n';
 
 interface ChapterReaderProps {
@@ -22,8 +21,8 @@ const genreBadgeMap: Record<string, string> = {
 };
 
 export function ChapterReader({ story, chapter, children }: ChapterReaderProps) {
-  const genre = GENRES.find((g) => g.id === story.genre);
-  const genreLabel = t.genres[story.genre]?.label ?? genre?.label;
+  const genre = t.genres.find((g) => g.id === story.genre);
+  const genreLabel = genre?.label;
 
   return (
     <div className="max-w-2xl mx-auto">

@@ -1,9 +1,8 @@
 'use client';
 
-import { GenreInfo } from '@/lib/mock-data';
+import { GenreInfo } from '@/lib/types';
 import { Genre } from '@/lib/types';
 import { clsx } from 'clsx';
-import { t } from '@/lib/i18n';
 
 interface GenreCardProps {
   genre: GenreInfo;
@@ -61,10 +60,10 @@ export function GenreCard({ genre, selected, onSelect }: GenreCardProps) {
       )}
       <div className="text-3xl mb-3">{genre.emoji}</div>
       <h3 className={clsx('text-lg font-bold mb-1', labelColorMap[genre.color] ?? 'text-white')}>
-        {t.genres[genre.id]?.label ?? genre.label}
+        {genre.label}
       </h3>
       <p className="text-sm text-zinc-400 leading-relaxed">
-        {t.genres[genre.id]?.description ?? genre.description}
+        {genre.description}
       </p>
     </button>
   );

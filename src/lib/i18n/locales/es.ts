@@ -1,4 +1,5 @@
 import type { Translations } from './en';
+import type { Genre, GenreInfo } from '@/lib/types';
 
 export const es: Translations = {
   locale: 'es' as 'en' | 'es',
@@ -188,20 +189,11 @@ export const es: Translations = {
     ],
   },
 
-  genres: {
-    horror: {
-      label: 'Terror',
-      description: 'Secretos oscuros, horror sobrenatural y cosas que acechan en la noche.',
-    },
-    fantasy: {
-      label: 'Fantasía',
-      description: 'Grandes aventuras, reinos mágicos y leyendas que esperan ser escritas.',
-    },
-    'sci-fi': {
-      label: 'Ciencia Ficción',
-      description: 'Galaxias lejanas, IAs rebeldes y futuros maravillosos y aterradores.',
-    },
-  } as Record<string, { label: string; description: string }>,
+  genres: [
+    { id: 'horror' as Genre, label: 'Terror', description: 'Secretos oscuros, horror sobrenatural y cosas que acechan en la noche.', emoji: '🩸', color: 'red' },
+    { id: 'fantasy' as Genre, label: 'Fantasía', description: 'Grandes aventuras, reinos mágicos y leyendas que esperan ser escritas.', emoji: '🐉', color: 'amber' },
+    { id: 'sci-fi' as Genre, label: 'Ciencia Ficción', description: 'Galaxias lejanas, IAs rebeldes y futuros maravillosos y aterradores.', emoji: '🚀', color: 'cyan' },
+  ] as GenreInfo[],
 
   keywords: {
     'horror-1': 'Casa Embrujada',
@@ -222,18 +214,18 @@ export const es: Translations = {
     'fantasy-6': 'Artefacto Antiguo',
     'fantasy-7': 'Intriga Política',
     'fantasy-8': 'Amor Prohibido',
-    'fantasy-9': 'Vínculo Sagrado',
-    'fantasy-10': 'Heredero Maldito',
-    'sci-fi-1': 'IA Rebelde',
-    'sci-fi-2': 'Estación Espacial',
+    'fantasy-9': 'Cambiaformas',
+    'fantasy-10': 'El Elegido',
+    'sci-fi-1': 'Exploración Espacial',
+    'sci-fi-2': 'Inteligencia Artificial',
     'sci-fi-3': 'Viaje en el Tiempo',
     'sci-fi-4': 'Contacto Alienígena',
-    'sci-fi-5': 'Implante Neural',
-    'sci-fi-6': 'Ciudad Distópica',
-    'sci-fi-7': 'Anomalía Cuántica',
-    'sci-fi-8': 'Conspiración de Clones',
-    'sci-fi-9': 'Universo Paralelo',
-    'sci-fi-10': 'Robo de Memoria',
+    'sci-fi-5': 'Gobierno Distópico',
+    'sci-fi-6': 'Ingeniería Genética',
+    'sci-fi-7': 'Realidad Virtual',
+    'sci-fi-8': 'Post-Apocalíptico',
+    'sci-fi-9': 'Ciudad Cyberpunk',
+    'sci-fi-10': 'Experimento Rebelde',
   } as Record<string, string>,
 
   statusLabels: {

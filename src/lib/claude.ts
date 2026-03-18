@@ -1,8 +1,18 @@
 import Anthropic from '@anthropic-ai/sdk';
-import { readFileSync } from 'fs';
+import { readFileSync, mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { Genre, Keyword, Story } from './types';
 import { t } from './i18n';
+
+function debugPrompt(systemMessage: string, userMessage: string, model: string, userId: string): void {
+  if (!process.env.DEBUG_PROMPTS) return;
+  const dir = join(process.cwd(), 'debug', 'prompts');
+  mkdirSync(dir, { recursive: true });
+  const timestamp = new Date().toISOString();
+  const filename = `${timestamp.replace(/[:.]/g, '-')}.json`;
+  const payload = { timestamp, user: userId, model, systemMessage, userMessage };
+  writeFileSync(join(dir, filename), JSON.stringify(payload, null, 2), 'utf-8');
+}
 
 function loadSystemPrompt(): string {
   if (process.env.STORY_PROMPT_FILE) {
@@ -18,8 +28,9 @@ function getModel(): string {
 
 function buildFirstChapterPrompt(genre: Genre, keywords: Keyword[]): string {
   const p = t.promptLabels;
+  const genreLabel = t.genres.find((g) => g.id === genre)?.label ?? genre;
   const keywordList = keywords.map((k) => k.label).join(' · ');
-  return `${p.genre}: ${genre}\n${p.keywords}: ${keywordList}\n\n${p.writeFirstChapter}`;
+  return `${p.genre}: ${genreLabel}\n${p.keywords}: ${keywordList}\n\n${p.writeFirstChapter}`;
 }
 
 function buildNextChapterPrompt(story: Story, chapterNumber: number): string {
@@ -41,8 +52,9 @@ function buildNextChapterPrompt(story: Story, chapterNumber: number): string {
     })
     .join('\n\n---\n\n');
 
+  const genreLabel = t.genres.find((g) => g.id === story.genre)?.label ?? story.genre;
   return [
-    `${p.genre}: ${story.genre}`,
+    `${p.genre}: ${genreLabel}`,
     `${p.keywords}: ${keywordList}`,
     `${p.storyTitle}: ${story.title}`,
     `Writing: ${p.chapterOf(chapterNumber)}`,
@@ -56,32 +68,32 @@ function buildNextChapterPrompt(story: Story, chapterNumber: number): string {
 
 export function createFirstChapterStream(
   genre: Genre,
-  keywords: Keyword[]
+  keywords: Keyword[],
+  userId: string
 ): ReturnType<Anthropic['messages']['stream']> {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error('ANTHROPIC_API_KEY is not set');
   }
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  return client.messages.stream({
-    model: getModel(),
-    max_tokens: 2048,
-    system: loadSystemPrompt(),
-    messages: [{ role: 'user', content: buildFirstChapterPrompt(genre, keywords) }],
-  });
+  const model = getModel();
+  const systemMessage = loadSystemPrompt();
+  const userMessage = buildFirstChapterPrompt(genre, keywords);
+  debugPrompt(systemMessage, userMessage, model, userId);
+  return client.messages.stream({ model, max_tokens: 2048, system: systemMessage, messages: [{ role: 'user', content: userMessage }] });
 }
 
 export function createNextChapterStream(
   story: Story,
-  chapterNumber: number
+  chapterNumber: number,
+  userId: string
 ): ReturnType<Anthropic['messages']['stream']> {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error('ANTHROPIC_API_KEY is not set');
   }
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  return client.messages.stream({
-    model: getModel(),
-    max_tokens: 2048,
-    system: loadSystemPrompt(),
-    messages: [{ role: 'user', content: buildNextChapterPrompt(story, chapterNumber) }],
-  });
+  const model = getModel();
+  const systemMessage = loadSystemPrompt();
+  const userMessage = buildNextChapterPrompt(story, chapterNumber);
+  debugPrompt(systemMessage, userMessage, model, userId);
+  return client.messages.stream({ model, max_tokens: 2048, system: systemMessage, messages: [{ role: 'user', content: userMessage }] });
 }

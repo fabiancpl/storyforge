@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       if (!genre || !Array.isArray(keywords)) {
         return new Response('Missing genre or keywords', { status: 400 });
       }
-      const anthropicStream = createFirstChapterStream(genre, keywords);
+      const anthropicStream = createFirstChapterStream(genre, keywords, session.user.id);
       return streamResponse(anthropicStream);
     }
 
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
         return new Response('No more chapters available', { status: 400 });
       }
 
-      const anthropicStream = createNextChapterStream(story, chapterNumber);
+      const anthropicStream = createNextChapterStream(story, chapterNumber, session.user.id);
       return streamResponse(anthropicStream);
     }
 

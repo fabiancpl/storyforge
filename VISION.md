@@ -106,3 +106,4 @@ Three genres are supported, each with a curated list of 10 keywords. Users selec
 | **Phase 2 — Auth & DB** | Google OAuth (Auth.js), Prisma schema, PostgreSQL on Supabase. ✅ |
 | **Phase 3 — Generation** | Claude API integration, streaming chapter generation, feedback-aware prompts. ✅ |
 | **Phase 4 — Polish** | Spanish localisation, performance, error handling, rate limiting. |
+| **Phase 5 — Guest Flow** | Anonymous story creation: users can pick a genre, keywords, and read Chapter 1 without signing in. Sign-up is required to unlock Chapter 2. On authentication, the guest story is migrated to the user's account. Requires nullable `userId` on `Story`, a guest token field, and moving `/story/new` outside the auth guard. |

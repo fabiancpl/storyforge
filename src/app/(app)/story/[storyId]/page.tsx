@@ -4,7 +4,7 @@ import { auth } from '@/auth';
 import { getStoryById } from '@/lib/queries/stories';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, CheckCircle, Lock, Star, MessageSquare } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle, Lock, Star, MessageSquare, XCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
 
@@ -14,10 +14,10 @@ const genreBadgeMap: Record<string, string> = {
   'sci-fi': 'bg-cyan-900/40 text-cyan-300 border-cyan-700/40',
 };
 
-const statusBadgeMap: Record<string, string> = {
-  active: 'bg-green-900/40 text-green-300 border-green-700/40',
-  completed: 'bg-blue-900/40 text-blue-300 border-blue-700/40',
-  abandoned: 'bg-zinc-800 text-zinc-400 border-zinc-600/40',
+const statusBadgeMap: Record<string, { class: string; icon: React.ReactNode }> = {
+  active: { class: 'bg-green-900/40 text-green-300 border-green-700/40', icon: <BookOpen className="w-3 h-3" /> },
+  completed: { class: 'bg-blue-900/40 text-blue-300 border-blue-700/40', icon: <CheckCircle className="w-3 h-3" /> },
+  abandoned: { class: 'bg-zinc-800 text-zinc-400 border-zinc-600/40', icon: <XCircle className="w-3 h-3" /> },
 };
 
 export default async function StoryOverviewPage({
@@ -74,8 +74,9 @@ export default async function StoryOverviewPage({
           </Badge>
           <Badge
             variant="outline"
-            className={clsx('border', statusBadgeMap[story.status])}
+            className={clsx('border flex items-center gap-1', statusBadgeMap[story.status].class)}
           >
+            {statusBadgeMap[story.status].icon}
             {t.statusLabels[story.status] ?? story.status}
           </Badge>
         </div>

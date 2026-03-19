@@ -5,7 +5,6 @@ import { Story } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import { Star, Clock, BookOpen, CheckCircle, XCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
@@ -72,7 +71,9 @@ export function StoryCard({ story }: StoryCardProps) {
   const genre = t.genres.find((g) => g.id === story.genre);
   const genreLabel = genre?.label;
   const storyStatusInfo = getStoryStatus(story);
-  const progressPct = (story.currentChapter / 5) * 100;
+  const chaptersWithFeedback = story.chapters.filter((c) => c.feedback != null).length;
+  const progressPct = (chaptersWithFeedback / 5) * 100;
+  const generatedPct = (story.currentChapter / 5) * 100;
   const avgRating =
     story.chapters
       .filter((c) => c.feedback)
@@ -161,7 +162,16 @@ export function StoryCard({ story }: StoryCardProps) {
             </span>
             <span className="text-xs text-zinc-500">{Math.round(progressPct)}%</span>
           </div>
-          <Progress value={progressPct} className="h-1.5 bg-zinc-800" />
+          <div className="relative h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+            <div
+              className="absolute inset-y-0 left-0 bg-purple-500/40 transition-all"
+              style={{ width: `${generatedPct}%` }}
+            />
+            <div
+              className="absolute inset-y-0 left-0 bg-purple-500 transition-all"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
         </div>
 
         {/* Status line */}

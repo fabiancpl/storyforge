@@ -41,7 +41,8 @@ function ActiveStoryCard({ story }: { story: Story }) {
   const genreLabel = genre?.label;
   const currentChapter = story.chapters.find((c) => c.number === story.currentChapter);
   const hasFeedback = currentChapter?.feedback != null;
-  const progressPct = (story.currentChapter / 5) * 100;
+  const chaptersWithFeedback = story.chapters.filter((c) => c.feedback != null).length;
+  const progressPct = (chaptersWithFeedback / 5) * 100;
 
   const nextAvailable = story.nextChapterAvailableAt
     ? new Date(story.nextChapterAvailableAt)
@@ -64,7 +65,7 @@ function ActiveStoryCard({ story }: { story: Story }) {
       text: t.dashboard.status.feedbackRequired,
       subtext: t.dashboard.status.feedbackSubtext,
       color: 'text-yellow-400',
-      cta: { label: t.dashboard.status.giveFeedback, href: `/story/${story.id}/chapter/${story.currentChapter}` },
+      cta: { label: t.dashboard.status.read, href: `/story/${story.id}/chapter/${story.currentChapter}` },
     };
   } else if (isComplete) {
     statusBanner = {
@@ -103,11 +104,11 @@ function ActiveStoryCard({ story }: { story: Story }) {
     <Card className="bg-zinc-900/60 border-white/10">
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between gap-2">
-          <div>
-            <CardTitle className="text-xl text-white mb-1">{story.title}</CardTitle>
+          <div className="flex items-center gap-2 flex-wrap">
+            <CardTitle className="text-xl text-white">{story.title}</CardTitle>
             <Badge
               variant="outline"
-              className={clsx('border text-xs', genreBadgeMap[story.genre])}
+              className={clsx('border text-xs flex-shrink-0', genreBadgeMap[story.genre])}
             >
               {genre?.emoji} {genreLabel}
             </Badge>
@@ -145,7 +146,7 @@ function ActiveStoryCard({ story }: { story: Story }) {
             {Array.from({ length: 5 }, (_, i) => i + 1).map((num) => {
               const ch = story.chapters.find((c) => c.number === num);
               const isDone = ch?.feedback != null;
-              const isCurrent = num === story.currentChapter && !isDone;
+              const isGenerated = ch != null && !isDone;
               return (
                 <div
                   key={num}
@@ -153,7 +154,7 @@ function ActiveStoryCard({ story }: { story: Story }) {
                     'flex-1 h-2 rounded-full transition-colors',
                     isDone
                       ? 'bg-purple-500'
-                      : isCurrent
+                      : isGenerated
                         ? 'bg-purple-500/40 border border-purple-500/60'
                         : 'bg-zinc-800'
                   )}
@@ -269,9 +270,6 @@ export default async function DashboardPage() {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <h2 className="text-base font-semibold text-white">{t.dashboard.currentStory}</h2>
-            <Badge className="bg-green-900/40 text-green-300 border-green-700/40 border text-xs">
-              {t.dashboard.activeBadge}
-            </Badge>
           </div>
           <ActiveStoryCard story={activeStory} />
         </div>
@@ -330,8 +328,7 @@ export default async function DashboardPage() {
                           .filter((c) => c.feedback)
                           .reduce((s, c) => s + (c.feedback?.rating ?? 0), 0) /
                         recentCompleted.chapters.filter((c) => c.feedback).length
-                      ).toFixed(1)}{' '}
-                      {t.dashboard.avg}
+                      ).toFixed(1)}
                     </span>
                     {recentCompleted.completedAt && (
                       <span className="flex items-center gap-1">
@@ -349,7 +346,7 @@ export default async function DashboardPage() {
                     size="sm"
                     className="border-zinc-700 text-zinc-400 hover:text-white flex-shrink-0"
                   >
-                    {t.dashboard.view}
+                    {t.dashboard.overview}
                   </Button>
                 </Link>
               </div>

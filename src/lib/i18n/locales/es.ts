@@ -14,20 +14,19 @@ export const es: Translations = {
   },
 
   landing: {
-    tagline: 'Un capítulo al día.',
-    taglineHighlight: 'Tu historia, a tu ritmo.',
+    tagline: 'Tu historia, a tu ritmo.',
     features: {
       chapterPerDay: {
         title: 'Un capítulo por día',
-        desc: 'Un nuevo capítulo generado por IA cada 20 horas — para que siempre quieras más.',
+        desc: 'Desarrolla un hábito de lectura saludable leyendo un capítulo cada vez de una historia creada especialmente para ti.',
       },
       genreKeywords: {
-        title: 'Elige tu género y palabras clave',
-        desc: 'Escoge Terror, Fantasía o Ciencia Ficción y selecciona los temas que más te emocionan.',
+        title: 'Elige de qué quieres que se trate tu historia',
+        desc: 'Escoge entre terror, fantasía o ciencia ficción y selecciona los temas que más te emocionan.',
       },
       feedbackShapes: {
         title: 'Tu opinión da forma a la historia',
-        desc: 'Califica cada capítulo y deja una sugerencia de tono — la IA escucha y se adapta.',
+        desc: 'Califica cada capítulo y sugiere cómo deseas que la historia continue. Te escuchamos y nos adaptamos.',
       },
     },
     signIn: 'Iniciar sesión con Google',
@@ -95,6 +94,9 @@ export const es: Translations = {
     hasActiveStorySubtext:
       'Termina o abandona tu historia actual antes de comenzar una nueva. Solo puedes tener una historia activa a la vez.',
     backToDashboard: 'Volver al Inicio',
+    recentlyAbandoned: 'Período de espera activo',
+    recentlyAbandonedSubtext: (time: string) =>
+      `Abandonaste una historia recientemente. Podrás comenzar una nueva en ${time}.`,
   },
 
   library: {
@@ -143,6 +145,11 @@ export const es: Translations = {
     archivedStatus: (status: string) => `Historia ${status}`,
     archivedSubtext: 'Estás leyendo una historia archivada.',
     storyOverview: 'Resumen de Historia',
+    abandonStory: 'Abandonar Historia',
+    abandonConfirmText: '¿Estás seguro? Esto no se puede deshacer. Deberás esperar antes de comenzar una nueva historia.',
+    abandonConfirm: 'Sí, abandonar',
+    abandonCancel: 'Cancelar',
+    abandoning: 'Abandonando…',
     yourFeedback: 'Tu Opinión',
     toneHint: 'Sugerencia de tono:',
     submitted: (date: string) => `Enviado ${date}`,

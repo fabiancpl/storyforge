@@ -45,6 +45,7 @@ export interface Story {
   nextChapterAvailableAt?: string; // ISO date, undefined if feedback not given
   startedAt: string;
   completedAt?: string;
+  abandonedAt?: string;
   chapters: Chapter[];
 }
 

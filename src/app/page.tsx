@@ -48,8 +48,7 @@ export default function LoginPage() {
         {/* Title */}
         <h1 className="text-5xl font-extrabold text-white mb-3 tracking-tight">{t.app.name}</h1>
         <p className="text-zinc-400 text-lg mb-10 leading-relaxed">
-          {t.landing.tagline}{' '}
-          <span className="text-zinc-300">{t.landing.taglineHighlight}</span>
+          <span className="text-zinc-300">{t.landing.tagline}</span>
         </p>
 
         {/* Feature list */}

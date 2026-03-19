@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { submitFeedback, unlockNextChapter } from '@/lib/actions/story';
+import { submitFeedback, unlockNextChapter, abandonStory } from '@/lib/actions/story';
 import { generateNextChapter } from '@/lib/generate-client';
 import { ChapterReader } from './ChapterReader';
 import { FeedbackForm } from './FeedbackForm';
 import { Button } from '@/components/ui/button';
-import { Star, CheckCircle, Timer, Sparkles, ArrowRight, AlertCircle } from 'lucide-react';
+import { Star, CheckCircle, Timer, Sparkles, ArrowRight, AlertCircle, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { clsx } from 'clsx';
 import { Story, Chapter, Feedback } from '@/lib/types';
@@ -65,6 +65,49 @@ function FeedbackDisplay({ feedback }: { feedback: Feedback }) {
   );
 }
 
+function AbandonConfirm({
+  onConfirm,
+  onCancel,
+  loading,
+}: {
+  onConfirm: () => void;
+  onCancel: () => void;
+  loading: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-3 bg-red-950/30 border border-red-800/40 rounded-xl p-4">
+      <XCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
+      <p className="text-xs text-red-300 flex-1">{t.chapter.abandonConfirmText}</p>
+      <div className="flex items-center gap-2 flex-shrink-0">
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={onCancel}
+          disabled={loading}
+          className="text-zinc-400 hover:text-white text-xs"
+        >
+          {t.chapter.abandonCancel}
+        </Button>
+        <Button
+          size="sm"
+          onClick={onConfirm}
+          disabled={loading}
+          className="bg-red-700 hover:bg-red-600 text-white text-xs min-w-[90px]"
+        >
+          {loading ? (
+            <>
+              <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              {t.chapter.abandoning}
+            </>
+          ) : (
+            t.chapter.abandonConfirm
+          )}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 interface Props {
   story: Story;
   chapter: Chapter;
@@ -76,6 +119,8 @@ export function ChapterPageClient({ story, chapter }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
+  const [abandonConfirm, setAbandonConfirm] = useState(false);
+  const [abandoning, setAbandoning] = useState(false);
 
   const isLastChapter = chapterNum >= 5;
   const hasFeedback = chapter.feedback != null;
@@ -99,6 +144,12 @@ export function ChapterPageClient({ story, chapter }: Props) {
     await submitFeedback(story.id, chapter.id, data.rating, data.text, data.toneHint);
     setSubmitting(false);
     router.refresh();
+  };
+
+  const handleAbandon = async () => {
+    setAbandoning(true);
+    await abandonStory(story.id);
+    router.push('/dashboard');
   };
 
   const handleUnlockNext = async () => {
@@ -154,14 +205,28 @@ export function ChapterPageClient({ story, chapter }: Props) {
                 </Link>
               </div>
             ) : isOnCooldown ? (
-              <div className="flex items-center gap-3 bg-orange-900/20 border border-orange-700/30 rounded-xl p-4">
-                <Timer className="w-5 h-5 text-orange-400 flex-shrink-0" />
-                <div>
-                  <p className="text-sm font-semibold text-orange-300">
-                    {t.chapter.nextChapterIn(formatCountdown(story.nextChapterAvailableAt!))}
-                  </p>
-                  <p className="text-xs text-zinc-400 mt-0.5">{t.chapter.cooldownSubtext}</p>
+              <div className="space-y-2">
+                <div className="flex items-center gap-3 bg-orange-900/20 border border-orange-700/30 rounded-xl p-4">
+                  <Timer className="w-5 h-5 text-orange-400 flex-shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-orange-300">
+                      {t.chapter.nextChapterIn(formatCountdown(story.nextChapterAvailableAt!))}
+                    </p>
+                    <p className="text-xs text-zinc-400 mt-0.5">{t.chapter.cooldownSubtext}</p>
+                  </div>
+                  {!abandonConfirm && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setAbandonConfirm(true)}
+                      className="text-zinc-500 hover:text-red-400 hover:bg-red-950/30 text-xs gap-1"
+                    >
+                      <XCircle className="w-3.5 h-3.5" />
+                      {t.chapter.abandonStory}
+                    </Button>
+                  )}
                 </div>
+                {abandonConfirm && <AbandonConfirm onConfirm={handleAbandon} onCancel={() => setAbandonConfirm(false)} loading={abandoning} />}
               </div>
             ) : canUnlockNext ? (
               <div className="space-y-2">
@@ -175,25 +240,40 @@ export function ChapterPageClient({ story, chapter }: Props) {
                       {unlocking ? t.chapter.writingNext : t.chapter.yourNextChapterAwaits}
                     </p>
                   </div>
-                  <Button
-                    size="sm"
-                    onClick={handleUnlockNext}
-                    disabled={unlocking}
-                    className="bg-green-600 hover:bg-green-500 text-white text-xs gap-1 min-w-[90px]"
-                  >
-                    {unlocking ? (
-                      <>
-                        <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        {t.chapter.writing}
-                      </>
-                    ) : (
-                      <>
-                        {t.chapter.readNext}
-                        <ArrowRight className="w-3 h-3" />
-                      </>
+                  <div className="flex items-center gap-2">
+                    {!abandonConfirm && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setAbandonConfirm(true)}
+                        disabled={unlocking}
+                        className="text-zinc-500 hover:text-red-400 hover:bg-red-950/30 text-xs gap-1"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        {t.chapter.abandonStory}
+                      </Button>
                     )}
-                  </Button>
+                    <Button
+                      size="sm"
+                      onClick={handleUnlockNext}
+                      disabled={unlocking || abandonConfirm}
+                      className="bg-green-600 hover:bg-green-500 text-white text-xs gap-1 min-w-[90px]"
+                    >
+                      {unlocking ? (
+                        <>
+                          <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          {t.chapter.writing}
+                        </>
+                      ) : (
+                        <>
+                          {t.chapter.readNext}
+                          <ArrowRight className="w-3 h-3" />
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
+                {abandonConfirm && <AbandonConfirm onConfirm={handleAbandon} onCancel={() => setAbandonConfirm(false)} loading={abandoning} />}
                 {unlockError && (
                   <div className="flex items-start gap-2 text-red-400 text-xs px-1">
                     <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />

@@ -8,14 +8,23 @@ import { generateFirstChapter, StreamProgress } from '@/lib/generate-client';
 import { GenreCard } from './GenreCard';
 import { KeywordSelector } from './KeywordSelector';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, ArrowRight, Sparkles, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Sparkles, Loader2, Timer } from 'lucide-react';
 import { t } from '@/lib/i18n';
+
+function formatTimeUntil(isoDate: string): string {
+  const diff = new Date(isoDate).getTime() - Date.now();
+  if (diff <= 0) return t.chapter.availableNow;
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  return `${h}h ${m}m`;
+}
 
 interface Props {
   hasActiveStory: boolean;
+  cooldownUntil: string | null;
 }
 
-export function NewStoryWizard({ hasActiveStory }: Props) {
+export function NewStoryWizard({ hasActiveStory, cooldownUntil }: Props) {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedGenre, setSelectedGenre] = useState<Genre | null>(null);
@@ -89,6 +98,27 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
         <h1 className="text-2xl font-bold text-white mb-2">{t.newStory.hasActiveStory}</h1>
         <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
           {t.newStory.hasActiveStorySubtext}
+        </p>
+        <Button
+          variant="outline"
+          className="border-zinc-700 text-zinc-300 hover:text-white"
+          onClick={() => router.push('/dashboard')}
+        >
+          {t.newStory.backToDashboard}
+        </Button>
+      </div>
+    );
+  }
+
+  if (cooldownUntil && new Date(cooldownUntil) > new Date()) {
+    return (
+      <div className="max-w-lg mx-auto text-center py-16">
+        <div className="w-16 h-16 rounded-full bg-orange-900/30 border border-orange-700/40 flex items-center justify-center mx-auto mb-4">
+          <Timer className="w-7 h-7 text-orange-400" />
+        </div>
+        <h1 className="text-2xl font-bold text-white mb-2">{t.newStory.recentlyAbandoned}</h1>
+        <p className="text-zinc-400 text-sm mb-6 leading-relaxed">
+          {t.newStory.recentlyAbandonedSubtext(formatTimeUntil(cooldownUntil))}
         </p>
         <Button
           variant="outline"
@@ -242,7 +272,13 @@ export function NewStoryWizard({ hasActiveStory }: Props) {
             />
           </div>
 
-          {error && <p className="text-sm text-red-400 mb-4">{error}</p>}
+          {error && (
+            <p className="text-sm text-red-400 mb-4">
+              {error.startsWith('cooldown:')
+                ? t.newStory.recentlyAbandonedSubtext(formatTimeUntil(error.slice(9)))
+                : error}
+            </p>
+          )}
 
           <div className="flex items-center gap-4">
             <Button

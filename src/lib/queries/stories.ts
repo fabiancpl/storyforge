@@ -52,6 +52,7 @@ function mapStory(db: StoryWithRelations): Story {
     nextChapterAvailableAt: db.nextChapterAvailableAt?.toISOString(),
     startedAt: db.startedAt.toISOString(),
     completedAt: db.completedAt?.toISOString(),
+    abandonedAt: db.abandonedAt?.toISOString(),
     chapters: db.chapters.map(mapChapter),
   };
 }

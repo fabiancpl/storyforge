@@ -23,6 +23,17 @@ export async function startStory(
   });
   if (existing) return { error: 'You already have an active story' };
 
+  const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 20 * 60 * 60 * 1000);
+  const recentlyAbandoned = await prisma.story.findFirst({
+    where: { userId, status: 'abandoned', abandonedAt: { gte: new Date(Date.now() - cooldownMs) } },
+    select: { abandonedAt: true },
+    orderBy: { abandonedAt: 'desc' },
+  });
+  if (recentlyAbandoned?.abandonedAt) {
+    const availableAt = new Date(recentlyAbandoned.abandonedAt.getTime() + cooldownMs);
+    return { error: `cooldown:${availableAt.toISOString()}` };
+  }
+
   const story = await prisma.story.create({
     data: {
       userId,
@@ -137,8 +148,12 @@ export async function abandonStory(
   });
   if (!story) return { error: 'Story not found' };
 
-  await prisma.story.update({ where: { id: storyId }, data: { status: 'abandoned' } });
+  await prisma.story.update({
+    where: { id: storyId },
+    data: { status: 'abandoned', abandonedAt: new Date() },
+  });
 
+  revalidatePath(`/story/${storyId}`);
   revalidatePath('/dashboard');
   revalidatePath('/library');
   return { success: true };

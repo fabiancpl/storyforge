@@ -39,6 +39,21 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
 - **WSL2 note**: the direct Supabase hostname (`db.[ref].supabase.co`) is IPv6-only; always use the pooler URL (`aws-0-[region].pooler.supabase.com:6543`) for `DATABASE_URL` locally
 - Pooler URL requires `?pgbouncer=true` and username format `postgres.[project-ref]`
 - Special chars in passwords must be URL-encoded in connection strings (`&`→`%26`, `$`→`%24`, `!`→`%21`)
+- **Schema changes on WSL2**: `npx prisma db push` hangs indefinitely because Prisma's schema engine (Rust-based) cannot complete authentication through the pgbouncer pooler, even though the Node.js `pg` client connects fine. Workaround: apply DDL directly via the `pg` client, then run `npx prisma generate`:
+  ```js
+  // Run once to apply the migration
+  node -e "
+  require('dotenv').config({path:'.env.local'});
+  const pg = require('pg');
+  const client = new pg.Client({connectionString: process.env.DATABASE_URL});
+  client.connect()
+    .then(() => client.query('ALTER TABLE ... '))
+    .then(r => console.log(r.command))
+    .finally(() => client.end());
+  "
+  // Then regenerate the Prisma client
+  node -e "require('dotenv').config({path:'.env.local'}); require('child_process').execSync('npx prisma generate', {env:{...process.env, DATABASE_URL_DIRECT: process.env.DATABASE_URL}, stdio:'inherit'});"
+  ```
 
 ### State / Data Flow
 - No client-side global store — `mock-store.tsx` has been deleted

@@ -13,8 +13,7 @@ export const en = {
   },
 
   landing: {
-    tagline: 'One chapter a day.',
-    taglineHighlight: 'Your story, your pace.',
+    tagline: 'Your story, your pace.',
     features: {
       chapterPerDay: {
         title: 'One chapter per day',
@@ -93,6 +92,9 @@ export const en = {
     hasActiveStorySubtext:
       'Finish or abandon your current story before starting a new one. You can only have one active story at a time.',
     backToDashboard: 'Back to Dashboard',
+    recentlyAbandoned: 'Cooldown in progress',
+    recentlyAbandonedSubtext: (time: string) =>
+      `You recently abandoned a story. You can start a new one in ${time}.`,
   },
 
   library: {
@@ -141,6 +143,11 @@ export const en = {
     archivedStatus: (status: string) => `${status} story`,
     archivedSubtext: "You're reading an archived story.",
     storyOverview: 'Story Overview',
+    abandonStory: 'Abandon Story',
+    abandonConfirmText: 'Are you sure? This cannot be undone. You will need to wait before starting a new story.',
+    abandonConfirm: 'Yes, abandon',
+    abandonCancel: 'Cancel',
+    abandoning: 'Abandoning…',
     yourFeedback: 'Your Feedback',
     toneHint: 'Tone hint:',
     submitted: (date: string) => `Submitted ${date}`,

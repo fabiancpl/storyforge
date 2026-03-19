@@ -99,6 +99,7 @@ model Story {
   nextChapterAvailableAt DateTime?
   startedAt              DateTime    @default(now())
   completedAt            DateTime?
+  abandonedAt            DateTime?
 
   user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   keywords StoryKeyword[]

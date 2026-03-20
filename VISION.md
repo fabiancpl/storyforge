@@ -14,7 +14,7 @@ Casual fiction readers who enjoy genre stories (horror, fantasy, sci-fi) and wan
 
 ## Core Concept
 
-1. The user picks a **genre** and at least **3 keywords** that seed the story.
+1. The user picks a **genre** and **1–3 keywords** that seed the story, or selects "Surprise me" to let the app pick one at random.
 2. The app generates a **title** and **Chapter 1**.
 3. Each subsequent day, one new chapter is unlocked — up to **5 chapters total**.
 4. After reading each chapter, the user must submit **feedback** (1–5 stars + short text) to unlock the next one. They can also leave a **tone hint** (e.g., "more suspense", "faster pace") that influences the next chapter's generation.
@@ -22,7 +22,7 @@ Casual fiction readers who enjoy genre stories (horror, fantasy, sci-fi) and wan
 
 ## Genres & Keywords
 
-Three genres are supported, each with a curated list of 10 keywords. Users select at least 3 to seed their story. Keywords are stored as a snapshot on the story at creation time, so they remain accurate even if the list changes later.
+Three genres are supported, each with a curated list of 10 keywords. Users select 1–3 to seed their story, or choose "Surprise me" to have one keyword picked randomly (not revealed before generation). Keywords are stored as a snapshot on the story at creation time, so they remain accurate even if the list changes later.
 
 | Genre | Keywords |
 |---|---|
@@ -37,7 +37,7 @@ Three genres are supported, each with a curated list of 10 keywords. Users selec
 - On first login, the user sees an onboarding screen explaining the daily chapter format before starting their first story.
 
 ### Starting a Story
-- A user can start a new story by selecting a genre and at least 3 keywords from the curated list.
+- A user can start a new story by selecting a genre and 1–3 keywords from the curated list, or by choosing "Surprise me" to have one keyword selected randomly.
 - The app generates the story title and Chapter 1 immediately.
 - A user can only have one active story at a time.
 - A new story can only be started the day after completing or abandoning the previous one.

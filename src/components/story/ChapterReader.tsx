@@ -40,11 +40,10 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
       {/* Story header */}
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-3 flex-wrap">
+          <span className="text-zinc-400 text-sm">{story.title}</span>
           <Badge variant="outline" className={clsx('border', genreBadgeMap[story.genre])}>
             {genre?.emoji} {genreLabel}
           </Badge>
-          <span className="text-zinc-500 text-sm">·</span>
-          <span className="text-zinc-400 text-sm">{story.title}</span>
         </div>
 
         {/* Chapter breadcrumb */}

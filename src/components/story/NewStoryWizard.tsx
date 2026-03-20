@@ -171,7 +171,7 @@ export function NewStoryWizard({ hasActiveStory, cooldownUntil }: Props) {
 
         {progress.content ? (
           <div className="relative">
-            <div className="text-zinc-300 leading-relaxed whitespace-pre-wrap font-serif text-sm max-h-[60vh] overflow-hidden">
+            <div className="text-zinc-300 leading-relaxed whitespace-pre-wrap text-sm max-h-[60vh] overflow-hidden">
               {progress.content}
               {phase === 'streaming' && (
                 <span className="inline-block w-0.5 h-4 bg-zinc-400 animate-pulse align-middle ml-0.5" />

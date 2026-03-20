@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { submitFeedback, unlockNextChapter, abandonStory } from '@/lib/actions/story';
-import { generateNextChapter } from '@/lib/generate-client';
+import { generateNextChapter, StreamProgress } from '@/lib/generate-client';
 import { ChapterReader } from './ChapterReader';
 import { FeedbackForm } from './FeedbackForm';
 import { Button } from '@/components/ui/button';
-import { Star, CheckCircle, Timer, Sparkles, ArrowRight, AlertCircle, XCircle } from 'lucide-react';
+import { Star, CheckCircle, Timer, Sparkles, ArrowRight, AlertCircle, XCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { clsx } from 'clsx';
 import { Story, Chapter, Feedback } from '@/lib/types';
@@ -121,6 +121,8 @@ export function ChapterPageClient({ story, chapter }: Props) {
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [abandonConfirm, setAbandonConfirm] = useState(false);
   const [abandoning, setAbandoning] = useState(false);
+  const [streamPhase, setStreamPhase] = useState<'idle' | 'streaming' | 'saving'>('idle');
+  const [streamProgress, setStreamProgress] = useState<StreamProgress>({ content: '' });
 
   const isLastChapter = chapterNum >= 5;
   const hasFeedback = chapter.feedback != null;
@@ -158,12 +160,16 @@ export function ChapterPageClient({ story, chapter }: Props) {
     const nextNum = chapterNum + 1;
 
     try {
-      const result = await generateNextChapter(story.id, () => {});
+      setStreamPhase('streaming');
+      setStreamProgress({ content: '' });
+      const result = await generateNextChapter(story.id, (p) => setStreamProgress(p));
+      setStreamPhase('saving');
       const saveResult = await unlockNextChapter(story.id, result.chapterTitle, result.content);
 
       if ('error' in saveResult) {
         setUnlockError(saveResult.error);
         setUnlocking(false);
+        setStreamPhase('idle');
         return;
       }
 
@@ -171,8 +177,46 @@ export function ChapterPageClient({ story, chapter }: Props) {
     } catch (err) {
       setUnlockError(err instanceof Error ? err.message : 'Generation failed. Please try again.');
       setUnlocking(false);
+      setStreamPhase('idle');
     }
   };
+
+  if (streamPhase === 'streaming' || streamPhase === 'saving') {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <div className="mb-6">
+          {streamProgress.chapterTitle ? (
+            <h1 className="text-2xl font-bold text-white mb-1">{streamProgress.chapterTitle}</h1>
+          ) : (
+            <div className="h-8 w-48 bg-zinc-800 rounded animate-pulse mb-1" />
+          )}
+        </div>
+
+        {streamProgress.content ? (
+          <div className="relative">
+            <div className="text-zinc-200 leading-[1.9] whitespace-pre-wrap text-[1rem] max-h-[60vh] overflow-hidden">
+              {streamProgress.content}
+              {streamPhase === 'streaming' && (
+                <span className="inline-block w-0.5 h-4 bg-zinc-400 animate-pulse align-middle ml-0.5" />
+              )}
+            </div>
+            <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-zinc-950 to-transparent pointer-events-none" />
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {[80, 95, 70, 88, 60].map((w, i) => (
+              <div key={i} className="h-4 bg-zinc-800 rounded animate-pulse" style={{ width: `${w}%` }} />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-6 flex items-center gap-2 text-zinc-500 text-sm">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          {streamPhase === 'saving' ? t.newStory.saving : t.chapter.writingNext}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <ChapterReader story={story} chapter={chapter}>
@@ -257,19 +301,10 @@ export function ChapterPageClient({ story, chapter }: Props) {
                       size="sm"
                       onClick={handleUnlockNext}
                       disabled={unlocking || abandonConfirm}
-                      className="bg-green-600 hover:bg-green-500 text-white text-xs gap-1 min-w-[90px]"
+                      className="bg-green-600 hover:bg-green-500 text-white text-xs gap-1"
                     >
-                      {unlocking ? (
-                        <>
-                          <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          {t.chapter.writing}
-                        </>
-                      ) : (
-                        <>
-                          {t.chapter.readNext}
-                          <ArrowRight className="w-3 h-3" />
-                        </>
-                      )}
+                      {t.chapter.readNext}
+                      <ArrowRight className="w-3 h-3" />
                     </Button>
                   </div>
                 </div>

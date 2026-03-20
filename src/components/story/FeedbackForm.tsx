@@ -48,6 +48,11 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
 
   const displayRating = hoverRating || rating;
 
+  const selectedToneLabel =
+    toneHint === 'none'
+      ? t.feedback.noPreference
+      : t.feedback.toneHints.find((h) => h.value === toneHint)?.label;
+
   return (
     <form
       onSubmit={handleSubmit}
@@ -71,7 +76,7 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
               onClick={() => setRating(star)}
               onMouseEnter={() => setHoverRating(star)}
               onMouseLeave={() => setHoverRating(0)}
-              className="p-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-yellow-400/50 focus:ring-offset-1 focus:ring-offset-zinc-900 cursor-pointer"
+              className="p-2 rounded-lg transition-colors focus:outline-none cursor-pointer"
               aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
             >
               <Star
@@ -131,7 +136,9 @@ export function FeedbackForm({ onSubmit, isLastChapter, loading }: FeedbackFormP
           </label>
           <Select value={toneHint} onValueChange={(v) => setToneHint(v ?? '')}>
             <SelectTrigger className="bg-zinc-800/60 border-white/10 text-white focus:border-purple-500 w-full sm:w-72">
-              <SelectValue placeholder={t.feedback.choosePlaceholder} />
+              <SelectValue placeholder={t.feedback.choosePlaceholder}>
+                {selectedToneLabel}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className="bg-zinc-900 border-white/10 text-white">
               <SelectItem value="none" className="hover:bg-white/5 focus:bg-white/10">

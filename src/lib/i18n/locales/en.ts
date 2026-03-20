@@ -135,7 +135,6 @@ export const en = {
     nextReady: (num: number) => `Chapter ${num} is ready!`,
     yourNextChapterAwaits: 'Your next chapter awaits.',
     writingNext: 'Writing your next chapter — this takes about 30 seconds…',
-    writing: 'Writing…',
     readNext: 'Read Next',
     archivedStatus: (status: string) => `${status} story`,
     archivedSubtext: "You're reading an archived story.",

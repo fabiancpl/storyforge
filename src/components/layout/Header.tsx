@@ -34,7 +34,7 @@ export function Header() {
 
       <div className="ml-auto">
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2 rounded-full hover:opacity-80 transition-opacity focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-zinc-950">
+          <DropdownMenuTrigger className="flex items-center gap-2 rounded-full hover:opacity-80 transition-opacity focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-zinc-950 cursor-pointer">
             <Avatar className="w-8 h-8">
               <AvatarImage src={user.image ?? undefined} alt={user.name ?? ''} />
               <AvatarFallback className="bg-purple-700 text-white text-xs">{initials}</AvatarFallback>

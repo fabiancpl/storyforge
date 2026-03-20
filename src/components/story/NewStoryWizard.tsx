@@ -298,9 +298,6 @@ export function NewStoryWizard({ hasActiveStory, cooldownUntil }: Props) {
                 </>
               )}
             </Button>
-            {selectedKeywords.length < 3 && (
-              <span className="text-xs text-zinc-500">{t.newStory.selectAtLeast3}</span>
-            )}
           </div>
         </div>
       )}

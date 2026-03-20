@@ -36,8 +36,6 @@ export const en = {
     firstStoryPrompt: 'Ready to begin your first story?',
     storyWaiting: 'Your story is waiting!',
     onboarding: {
-      title: 'Start your adventure',
-      desc: 'Storyforge generates a personalized AI story just for you. Pick a genre, choose your themes, and receive one new chapter every day. After reading, leave feedback to shape where the story goes next.',
       items: [
         'Choose from Horror, Fantasy, or Sci-Fi',
         'Pick 3–10 keywords that excite you',
@@ -83,7 +81,6 @@ export const en = {
     selected: (count: number) => `${count} selected`,
     needMore: (count: number) => `(need ${count} more)`,
     clearAll: 'Clear all',
-    selectAtLeast3: 'Select at least 3 keywords',
     generating: 'Creating your story…',
     generate: 'Generate Story',
     saving: 'Saving your story…',

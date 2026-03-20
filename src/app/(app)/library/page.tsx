@@ -17,9 +17,9 @@ export default async function LibraryPage() {
 
   if (sorted.length === 0) {
     return (
-      <div className="max-w-lg mx-auto text-center py-16">
+      <div className="max-w-lg mx-auto text-center py-16 min-h-[calc(100svh-11rem)] lg:min-h-0 flex flex-col items-center justify-center lg:block">
         <div className="w-16 h-16 rounded-full bg-zinc-800 flex items-center justify-center mx-auto mb-4">
-          <BookOpen className="w-7 h-7 text-zinc-500" />
+          <BookOpen className="w-7 h-7 text-purple-400" />
         </div>
         <h1 className="text-xl font-bold text-white mb-2">{t.library.noStories}</h1>
         <p className="text-zinc-400 text-sm mb-6">{t.library.noStoriesSubtext}</p>

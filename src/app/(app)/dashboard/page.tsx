@@ -214,7 +214,13 @@ export default async function DashboardPage() {
   const firstName = session.user.name?.split(' ')[0] ?? 'there';
 
   return (
-    <div className="space-y-8">
+    <div
+      className={
+        isNewUser
+          ? 'flex flex-col gap-8 min-h-[calc(100svh-11rem)] lg:block lg:min-h-0 lg:space-y-8'
+          : 'space-y-8'
+      }
+    >
       {/* Page header */}
       <div>
         <h1 className="text-2xl font-extrabold text-white tracking-tight">
@@ -227,19 +233,12 @@ export default async function DashboardPage() {
 
       {/* New user onboarding */}
       {isNewUser && (
-        <Card className="bg-gradient-to-br from-purple-900/30 to-zinc-900/60 border-purple-500/20">
-          <CardContent className="pt-6">
+        <div className="flex-1 flex items-center lg:block">
+          <Card className="w-full bg-gradient-to-br from-purple-900/30 to-zinc-900/60 border-purple-500/20">
+          <CardContent>
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-purple-600/20 border border-purple-500/30 flex items-center justify-center flex-shrink-0">
-                <BookOpen className="w-6 h-6 text-purple-400" />
-              </div>
+              
               <div className="flex-1">
-                <h2 className="text-lg font-semibold text-white mb-1">
-                  {t.dashboard.onboarding.title}
-                </h2>
-                <p className="text-zinc-400 text-sm leading-relaxed mb-4">
-                  {t.dashboard.onboarding.desc}
-                </p>
                 <ul className="space-y-2.5 mb-6">
                   {[
                     { icon: <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />, text: t.dashboard.onboarding.items[0] },
@@ -262,7 +261,8 @@ export default async function DashboardPage() {
               </div>
             </div>
           </CardContent>
-        </Card>
+          </Card>
+        </div>
       )}
 
       {/* Active story */}

@@ -9,6 +9,7 @@ import { GenreCard } from './GenreCard';
 import { KeywordSelector } from './KeywordSelector';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, Sparkles, Loader2, Timer } from 'lucide-react';
+import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
 
 function formatTimeUntil(isoDate: string): string {
@@ -44,20 +45,40 @@ export function NewStoryWizard({ hasActiveStory, cooldownUntil }: Props) {
   const genreInfo = t.genres.find((g) => g.id === selectedGenre);
   const genreLabel = genreInfo?.label ?? '';
 
+  const SURPRISE_ME_ID = 'surprise-me';
+  const isSurpriseMe = selectedKeywords.includes(SURPRISE_ME_ID);
+
   const toggleKeyword = (id: string) => {
-    setSelectedKeywords((prev) =>
-      prev.includes(id) ? prev.filter((k) => k !== id) : [...prev, id]
-    );
+    if (id === SURPRISE_ME_ID) {
+      setSelectedKeywords((prev) =>
+        prev.includes(SURPRISE_ME_ID) ? [] : [SURPRISE_ME_ID]
+      );
+    } else {
+      if (isSurpriseMe) return;
+      setSelectedKeywords((prev) =>
+        prev.includes(id)
+          ? prev.filter((k) => k !== id)
+          : prev.length < 3
+          ? [...prev, id]
+          : prev
+      );
+    }
   };
 
   const handleGenerate = async () => {
-    if (!selectedGenre || selectedKeywords.length < 3 || generating) return;
+    if (!selectedGenre || selectedKeywords.length < 1 || generating) return;
     setGenerating(true);
     setError(null);
     setPhase('streaming');
     setProgress({ content: '' });
 
-    const keywords: Keyword[] = genreKeywords.filter((k) => selectedKeywords.includes(k.id));
+    let keywords: Keyword[];
+    if (isSurpriseMe) {
+      const randomIndex = Math.floor(Math.random() * genreKeywords.length);
+      keywords = [genreKeywords[randomIndex]];
+    } else {
+      keywords = genreKeywords.filter((k) => selectedKeywords.includes(k.id));
+    }
 
     try {
       const result = await generateFirstChapter(selectedGenre, keywords, (p) => {
@@ -247,13 +268,7 @@ export function NewStoryWizard({ hasActiveStory, cooldownUntil }: Props) {
           <div className="mb-6 mt-4">
             <div className="flex justify-between items-center mb-3">
               <span className="text-sm text-zinc-400">
-                {t.newStory.selected(selectedKeywords.length)}
-                {selectedKeywords.length < 3 && (
-                  <span className="text-zinc-600">
-                    {' '}
-                    {t.newStory.needMore(3 - selectedKeywords.length)}
-                  </span>
-                )}
+                {isSurpriseMe ? t.newStory.surpriseMe : t.newStory.selected(selectedKeywords.length)}
               </span>
               {selectedKeywords.length > 0 && (
                 <button
@@ -264,11 +279,28 @@ export function NewStoryWizard({ hasActiveStory, cooldownUntil }: Props) {
                 </button>
               )}
             </div>
+            <div className="flex flex-wrap gap-2 mb-2">
+              <button
+                onClick={() => toggleKeyword(SURPRISE_ME_ID)}
+                className={clsx(
+                  'px-3.5 py-2 rounded-full border text-sm font-medium transition-all duration-150 cursor-pointer outline-none',
+                  isSurpriseMe
+                    ? 'bg-purple-600/30 border-purple-400 text-purple-200'
+                    : selectedKeywords.length > 0
+                    ? 'bg-zinc-900/40 border-zinc-700/50 text-zinc-600 cursor-not-allowed opacity-40'
+                    : 'bg-zinc-800/60 border-zinc-600 text-zinc-400 hover:border-purple-500/60 hover:text-purple-300'
+                )}
+                disabled={selectedKeywords.length > 0 && !isSurpriseMe}
+              >
+                ✨ {t.newStory.surpriseMe}
+              </button>
+            </div>
             <KeywordSelector
               keywords={genreKeywords}
               selected={selectedKeywords}
               onToggle={toggleKeyword}
-              genreColor={genreInfo?.color ?? ''}
+
+              disabled={isSurpriseMe}
             />
           </div>
 
@@ -283,7 +315,7 @@ export function NewStoryWizard({ hasActiveStory, cooldownUntil }: Props) {
           <div className="flex items-center gap-4">
             <Button
               onClick={handleGenerate}
-              disabled={selectedKeywords.length < 3 || generating}
+              disabled={selectedKeywords.length < 1 || generating}
               className="bg-purple-600 hover:bg-purple-500 text-white gap-2 disabled:opacity-40"
             >
               {generating ? (

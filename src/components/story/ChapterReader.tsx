@@ -24,11 +24,11 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
       {/* Back link */}
       <div className="mb-6">
         <Link
-          href="/dashboard"
+          href={`/story/${story.id}`}
           className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors -ml-1.5 px-1.5 py-1.5 rounded-md hover:bg-white/5"
         >
           <ArrowLeft className="w-4 h-4" />
-          {t.chapterReader.backToDashboard}
+          {t.chapterReader.backTo}
         </Link>
       </div>
 

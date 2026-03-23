@@ -12,36 +12,8 @@ import Link from 'next/link';
 import { clsx } from 'clsx';
 import { Story, Chapter, Feedback } from '@/lib/types';
 import { t } from '@/lib/i18n';
+import { useCountdown } from '@/lib/hooks/useCountdown';
 
-function useCountdown(isoDate: string | undefined, onExpire?: () => void): string {
-  const calc = () => {
-    if (!isoDate) return '';
-    const diff = new Date(isoDate).getTime() - Date.now();
-    if (diff <= 0) return t.chapter.availableNow;
-    const h = Math.floor(diff / 3600000);
-    const m = Math.floor((diff % 3600000) / 60000);
-    const s = Math.floor((diff % 60000) / 1000);
-    return `${h}h ${m}m ${s}s`;
-  };
-
-  const [label, setLabel] = useState(calc);
-
-  useEffect(() => {
-    if (!isoDate) return;
-    const id = setInterval(() => {
-      const next = calc();
-      setLabel(next);
-      if (next === t.chapter.availableNow) {
-        clearInterval(id);
-        onExpire?.();
-      }
-    }, 1_000);
-    return () => clearInterval(id);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isoDate]);
-
-  return label;
-}
 
 function StarDisplay({ rating }: { rating: number }) {
   return (
@@ -64,7 +36,7 @@ function FeedbackDisplay({ feedback }: { feedback: Feedback }) {
     <div className="bg-zinc-900/60 border border-white/10 rounded-xl p-5 space-y-3">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-          <CheckCircle className="w-4 h-4 text-green-400" />
+          <CheckCircle className="w-4 h-4 text-green-300" />
           {t.chapter.yourFeedback}
         </h3>
         <StarDisplay rating={feedback.rating} />
@@ -300,10 +272,9 @@ export function ChapterPageClient({ story, chapter }: Props) {
                 <div className="flex items-center gap-3 bg-orange-900/20 border border-orange-700/30 rounded-xl p-4">
                   <Timer className="w-5 h-5 text-orange-400 flex-shrink-0" />
                   <div className="flex-1">
-                    <p className="text-sm font-semibold text-orange-300">
+                    <p className="text-sm font-semibold text-orange-400">
                       {t.chapter.nextChapterIn(countdown)}
                     </p>
-                    <p className="text-xs text-zinc-400 mt-0.5">{t.chapter.cooldownSubtext}</p>
                   </div>
                 </div>
                 {abandonConfirm
@@ -327,10 +298,7 @@ export function ChapterPageClient({ story, chapter }: Props) {
                   <Sparkles className="w-5 h-5 text-green-400 flex-shrink-0" />
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-green-300">
-                      {t.chapter.nextReady(chapterNum + 1)}
-                    </p>
-                    <p className="text-xs text-zinc-400 mt-0.5">
-                      {unlocking ? t.chapter.writingNext : t.chapter.yourNextChapterAwaits}
+                      {t.dashboard.status.nextReady}
                     </p>
                   </div>
                   <Button
@@ -339,7 +307,7 @@ export function ChapterPageClient({ story, chapter }: Props) {
                     disabled={unlocking || abandonConfirm}
                     className="bg-green-600 hover:bg-green-500 text-white text-xs gap-1"
                   >
-                    {t.chapter.readNext}
+                    {t.dashboard.status.readChapter(chapterNum + 1)}
                     <ArrowRight className="w-3 h-3" />
                   </Button>
                 </div>

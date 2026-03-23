@@ -60,11 +60,9 @@ export const es: Translations = {
       storyCompleteSubtext:
         'Terminaste los 5 capítulos. Comienza una nueva historia cuando estés listo.',
       readAgain: 'Leer de Nuevo',
-      nextChapterIn: (time: string) => `Próximo capítulo en ${time}`,
-      cooldownSubtext: 'Vuelve más tarde — tu próximo capítulo estará listo pronto.',
+      nextChapterIn: (time: string) => `Próximo capítulo disponible en ${time}`,
       chapterLocked: (num: number) => `Capítulo ${num} bloqueado`,
-      nextReady: '¡Próximo capítulo listo!',
-      nextReadySubtext: 'Tu nuevo capítulo te espera.',
+      nextReady: 'Próximo capítulo disponible',
       readChapter: (num: number) => `Leer Capítulo ${num}`,
       availableNow: 'Disponible ahora',
     },
@@ -121,7 +119,7 @@ export const es: Translations = {
   },
 
   chapterReader: {
-    backToDashboard: 'Volver al Inicio',
+    backTo: 'Volver',
     chapterLabel: (num: number) => `Capítulo ${num}`,
     chapterTitle: (num: number, title: string) => `Capítulo ${num}: ${title}`,
   },
@@ -132,10 +130,7 @@ export const es: Translations = {
       'Terminaste los 5 capítulos. Comienza una nueva aventura cuando estés listo.',
     newStory: 'Nueva Historia',
     nextChapterIn: (time: string) => `Próximo capítulo disponible en ${time}`,
-    cooldownSubtext: 'Vuelve después — tu historia está siendo escrita.',
     nextReady: (num: number) => `¡Capítulo ${num} listo!`,
-    yourNextChapterAwaits: 'No esperes un segundo más.',
-    writingNext: 'Escribiendo tu próximo capítulo...',
     readNext: 'Leer',
     archivedStatus: (status: string) => `Historia ${status}`,
     archivedSubtext: 'Estás leyendo una historia archivada.',
@@ -229,14 +224,14 @@ export const es: Translations = {
   } as Record<string, string>,
 
   statusLabels: {
-    active: 'activa',
-    completed: 'completada',
-    abandoned: 'abandonada',
+    active: 'Activa',
+    completed: 'Completada',
+    abandoned: 'Abandonada',
   } as Record<string, string>,
 
   storyCard: {
     chapterOf: (current: number) => `Capítulo ${current} de 5`,
-    completedDesc: 'Los 5 capítulos leídos',
+    completedDesc: 'Todos los capítulos leídos',
     abandonedDesc: (num: number) => `Abandonada en el capítulo ${num}`,
     feedbackRequired: 'Tu opinión es importante',
     feedbackRequiredDesc: 'Envía tu opinión para continuar',
@@ -245,7 +240,7 @@ export const es: Translations = {
     nextChapterIn: (time: string) => `Próximo capítulo en ${time}`,
     ready: 'Lista',
     readyDesc: 'Próximo capítulo disponible',
-    viewStory: 'Ver Historia',
+    viewStory: 'Resumen',
     read: 'Leer',
     availableNow: 'Disponible ahora',
   },

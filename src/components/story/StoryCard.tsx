@@ -1,14 +1,82 @@
 'use client';
 
 import Link from 'next/link';
+import { useRef, useLayoutEffect, useState, useCallback } from 'react';
+import { useCountdown } from '@/lib/hooks/useCountdown';
 import { Story } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Star, Clock, BookOpen, CheckCircle, XCircle } from 'lucide-react';
+import { Star, AlertCircle, Timer, Sparkles, BookOpen, CheckCircle, XCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
 import { genreBadgeMap } from '@/lib/genre-styles';
+import { ChapterProgressBar } from '@/components/story/ChapterProgressBar';
+
+function KeywordList({ keywords }: { keywords: Story['keywords'] }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  // null = needs measuring (all items shown); number = first overflow index
+  const [overflowFrom, setOverflowFrom] = useState<number | null>(null);
+
+  const measure = useCallback(() => {
+    const items = itemRefs.current;
+    const first = items[0];
+    if (!first) return;
+    const baseTop = first.offsetTop;
+    let cutoff = keywords.length;
+    for (let i = 1; i < keywords.length; i++) {
+      const el = items[i];
+      if (el && el.offsetTop > baseTop) {
+        cutoff = i;
+        break;
+      }
+    }
+    setOverflowFrom(cutoff);
+  }, [keywords.length]);
+
+  // Reset when keywords change so all items are shown for measurement
+  useLayoutEffect(() => {
+    setOverflowFrom(null);
+  }, [keywords]);
+
+  // Measure after every render where overflowFrom is null
+  useLayoutEffect(() => {
+    if (overflowFrom === null) measure();
+  });
+
+  // Re-measure on container resize
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const ro = new ResizeObserver(() => setOverflowFrom(null));
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, []);
+
+  const visibleCount = overflowFrom ?? keywords.length;
+  const overflow = keywords.length - visibleCount;
+
+  return (
+    <div ref={containerRef} className="flex flex-wrap gap-1">
+      {keywords.map((kw, i) => (
+        <span
+          key={kw.id}
+          ref={(el) => { itemRefs.current[i] = el; }}
+          className={clsx(
+            'text-xs px-2 py-0.5 bg-zinc-800/80 text-zinc-400 rounded-full border border-zinc-700/50',
+            i >= visibleCount && 'hidden'
+          )}
+        >
+          {kw.label}
+        </span>
+      ))}
+      {overflow > 0 && (
+        <span className="text-xs px-2 py-0.5 bg-zinc-800/80 text-zinc-400 rounded-full border border-zinc-700/50">+{overflow}</span>
+      )}
+    </div>
+  );
+}
 
 interface StoryCardProps {
   story: Story;
@@ -23,11 +91,11 @@ function formatCountdown(isoDate: string): string {
   return `${m}m`;
 }
 
-function getStoryStatus(story: Story): { label: string; description: string; color: string } {
+function getStoryStatus(story: Story): { label: string; description: string; color: string; icon: React.ReactNode } {
   if (story.status === 'completed')
-    return { label: t.statusLabels.completed, description: t.storyCard.completedDesc, color: 'text-blue-400' };
+    return { label: t.statusLabels.completed, description: t.storyCard.completedDesc, color: 'text-blue-400', icon: <CheckCircle className="w-3.5 h-3.5" /> };
   if (story.status === 'abandoned')
-    return { label: t.statusLabels.abandoned, description: t.storyCard.abandonedDesc(story.currentChapter), color: 'text-zinc-400' };
+    return { label: t.statusLabels.abandoned, description: t.storyCard.abandonedDesc(story.currentChapter), color: 'text-zinc-400', icon: <XCircle className="w-3.5 h-3.5" /> };
 
   const currentChapter = story.chapters.find((c) => c.number === story.currentChapter);
   const hasFeedback = currentChapter?.feedback != null;
@@ -37,6 +105,7 @@ function getStoryStatus(story: Story): { label: string; description: string; col
       label: t.storyCard.feedbackRequired,
       description: t.storyCard.feedbackRequiredDesc,
       color: 'text-yellow-400',
+      icon: <AlertCircle className="w-3.5 h-3.5" />,
     };
   }
 
@@ -47,6 +116,7 @@ function getStoryStatus(story: Story): { label: string; description: string; col
         label: t.storyCard.onCooldown,
         description: t.storyCard.nextChapterIn(formatCountdown(story.nextChapterAvailableAt)),
         color: 'text-orange-400',
+        icon: <Timer className="w-3.5 h-3.5" />,
       };
     }
   }
@@ -56,19 +126,22 @@ function getStoryStatus(story: Story): { label: string; description: string; col
       label: t.storyCard.feedbackRequired,
       description: t.storyCard.feedbackFinalDesc,
       color: 'text-yellow-400',
+      icon: <AlertCircle className="w-3.5 h-3.5" />,
     };
   }
 
-  return { label: t.storyCard.ready, description: t.storyCard.readyDesc, color: 'text-green-400' };
+  return { label: t.storyCard.ready, description: t.storyCard.readyDesc, color: 'text-green-300', icon: <Sparkles className="w-3.5 h-3.5" /> };
 }
 
 export function StoryCard({ story }: StoryCardProps) {
   const genre = t.genres.find((g) => g.id === story.genre);
   const genreLabel = genre?.label;
+  const isOnCooldown = !!story.nextChapterAvailableAt && new Date(story.nextChapterAvailableAt) > new Date();
+  const countdown = useCountdown(isOnCooldown ? story.nextChapterAvailableAt : undefined);
   const storyStatusInfo = getStoryStatus(story);
+  const statusDescription = isOnCooldown ? t.storyCard.nextChapterIn(countdown) : storyStatusInfo.description;
   const chaptersWithFeedback = story.chapters.filter((c) => c.feedback != null).length;
   const progressPct = (chaptersWithFeedback / 5) * 100;
-  const generatedPct = (story.currentChapter / 5) * 100;
   const avgRating =
     story.chapters
       .filter((c) => c.feedback)
@@ -95,14 +168,11 @@ export function StoryCard({ story }: StoryCardProps) {
 
   const statusInfo = statusBadgeMap[story.status];
 
-  const chapterLink =
-    story.status !== 'abandoned'
-      ? `/story/${story.id}/chapter/${story.currentChapter}`
-      : `/story/${story.id}`;
+  const chapterLink = `/story/${story.id}`;
 
   return (
     <Card className="bg-zinc-900/60 border-white/10 hover:border-white/20 transition-colors">
-      <CardHeader className="pb-3">
+      <CardHeader>
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-white text-base leading-tight mb-1.5 truncate">
@@ -117,7 +187,7 @@ export function StoryCard({ story }: StoryCardProps) {
               </Badge>
               <Badge
                 variant="outline"
-                className={clsx('border flex items-center gap-1', statusInfo.class)}
+                className={clsx('border', statusInfo.class)}
               >
                 {statusInfo.icon}
                 {statusInfo.label}
@@ -135,19 +205,7 @@ export function StoryCard({ story }: StoryCardProps) {
 
       <CardContent className="space-y-3">
         {/* Keywords */}
-        <div className="flex flex-wrap gap-1">
-          {story.keywords.slice(0, 3).map((kw) => (
-            <span
-              key={kw.id}
-              className="text-xs px-2 py-0.5 bg-zinc-800/80 text-zinc-400 rounded-full border border-zinc-700/50"
-            >
-              {kw.label}
-            </span>
-          ))}
-          {story.keywords.length > 3 && (
-            <span className="text-xs px-2 py-0.5 text-zinc-500">+{story.keywords.length - 3}</span>
-          )}
-        </div>
+        <KeywordList keywords={story.keywords} />
 
         {/* Progress */}
         <div>
@@ -157,36 +215,22 @@ export function StoryCard({ story }: StoryCardProps) {
             </span>
             <span className="text-xs text-zinc-500">{Math.round(progressPct)}%</span>
           </div>
-          <div className="relative h-1.5 rounded-full bg-zinc-800 overflow-hidden">
-            <div
-              className="absolute inset-y-0 left-0 bg-purple-500/40 transition-all"
-              style={{ width: `${generatedPct}%` }}
-            />
-            <div
-              className="absolute inset-y-0 left-0 bg-purple-500 transition-all"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
+          <ChapterProgressBar chapters={story.chapters} />
         </div>
 
         {/* Status line */}
         <div className={clsx('flex items-center gap-1.5 text-xs', storyStatusInfo.color)}>
-          <Clock className="w-3.5 h-3.5" />
-          <span>{storyStatusInfo.description}</span>
+          {storyStatusInfo.icon}
+          <span>{statusDescription}</span>
         </div>
 
         <Link href={chapterLink}>
           <Button
             size="sm"
-            variant={story.status === 'abandoned' ? 'outline' : 'default'}
-            className={clsx(
-              'w-full mt-1 text-sm',
-              story.status === 'abandoned'
-                ? 'border-zinc-600 text-zinc-400 hover:text-white hover:border-zinc-400'
-                : 'bg-purple-600 hover:bg-purple-500 text-white'
-            )}
+            variant="outline"
+            className="w-full mt-1 text-sm border-zinc-600 text-zinc-400 hover:text-white hover:border-zinc-400"
           >
-            {story.status === 'abandoned' ? t.storyCard.viewStory : t.storyCard.read}
+            {t.storyCard.viewStory}
           </Button>
         </Link>
       </CardContent>

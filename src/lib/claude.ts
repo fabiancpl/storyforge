@@ -4,13 +4,27 @@ import { join } from 'path';
 import { Genre, Keyword, Story } from './types';
 import { t } from './i18n';
 
-function debugPrompt(systemMessage: string, userMessage: string, model: string, userId: string): string | null {
+type ModelParams = {
+  model: string;
+  max_tokens: number;
+  temperature: number;
+};
+
+function getModelParams(): ModelParams {
+  return {
+    model: process.env.STORY_MODEL ?? 'claude-sonnet-4-6',
+    max_tokens: process.env.STORY_MAX_TOKENS ? parseInt(process.env.STORY_MAX_TOKENS, 10) : 4096,
+    temperature: process.env.STORY_TEMPERATURE ? parseFloat(process.env.STORY_TEMPERATURE) : 1.0,
+  };
+}
+
+function debugPrompt(systemMessage: string, userMessage: string, params: ModelParams, userId: string): string | null {
   if (!process.env.DEBUG_PROMPTS) return null;
   const dir = join(process.cwd(), 'debug', 'prompts');
   mkdirSync(dir, { recursive: true });
   const timestamp = new Date().toISOString();
   const filepath = join(dir, `${timestamp.replace(/[:.]/g, '-')}.json`);
-  const payload = { timestamp, user: userId, model, systemMessage, userMessage };
+  const payload = { timestamp, user: userId, ...params, systemMessage, userMessage };
   writeFileSync(filepath, JSON.stringify(payload, null, 2), 'utf-8');
   return filepath;
 }
@@ -31,10 +45,6 @@ function loadSystemPrompt(): string {
   }
   const locale = process.env.NEXT_PUBLIC_APP_LOCALE ?? 'en';
   return readFileSync(join(process.cwd(), `prompts/story.${locale}.md`), 'utf-8');
-}
-
-function getModel(): string {
-  return process.env.STORY_MODEL ?? 'claude-sonnet-4-6';
 }
 
 function buildFirstChapterPrompt(genre: Genre, keywords: Keyword[]): string {
@@ -91,11 +101,11 @@ export function createFirstChapterStream(
     throw new Error('ANTHROPIC_API_KEY is not set');
   }
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  const model = getModel();
+  const params = getModelParams();
   const systemMessage = loadSystemPrompt();
   const userMessage = buildFirstChapterPrompt(genre, keywords);
-  const debugFile = debugPrompt(systemMessage, userMessage, model, userId);
-  return { stream: client.messages.stream({ model, max_tokens: 2048, system: systemMessage, messages: [{ role: 'user', content: userMessage }] }), debugFile };
+  const debugFile = debugPrompt(systemMessage, userMessage, params, userId);
+  return { stream: client.messages.stream({ ...params, system: systemMessage, messages: [{ role: 'user', content: userMessage }] }), debugFile };
 }
 
 export function createNextChapterStream(
@@ -107,9 +117,9 @@ export function createNextChapterStream(
     throw new Error('ANTHROPIC_API_KEY is not set');
   }
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  const model = getModel();
+  const params = getModelParams();
   const systemMessage = loadSystemPrompt();
   const userMessage = buildNextChapterPrompt(story, chapterNumber);
-  const debugFile = debugPrompt(systemMessage, userMessage, model, userId);
-  return { stream: client.messages.stream({ model, max_tokens: 2048, system: systemMessage, messages: [{ role: 'user', content: userMessage }] }), debugFile };
+  const debugFile = debugPrompt(systemMessage, userMessage, params, userId);
+  return { stream: client.messages.stream({ ...params, system: systemMessage, messages: [{ role: 'user', content: userMessage }] }), debugFile };
 }

@@ -95,9 +95,9 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - **Client helper**: `src/lib/generate-client.ts` — browser-only fetch + stream reader + XML tag parser
 - **LLM output format**: `<story-title>…</story-title><chapter-title>…</chapter-title>` then prose content. First chapter includes story title; subsequent chapters omit it.
 - **System prompt**: `prompts/story.md` (project root) — loaded at runtime with `fs.readFileSync`. Override with `STORY_PROMPT_FILE` env var (absolute path) to swap prompts per environment without a code deploy. Do NOT put long system prompts in `.env` — use `.md` files.
-- **Model**: `process.env.STORY_MODEL ?? 'claude-sonnet-4-6'`
+- **Model params**: all three are env-configurable — `STORY_MODEL` (default: `claude-sonnet-4-6`), `STORY_MAX_TOKENS` (default: `4096`), `STORY_TEMPERATURE` (default: `1.0`)
 - **Genre label in prompts**: the localized label from `t.genres` (e.g. `"Terror"`) is used, not the raw genre ID (e.g. `"horror"`)
-- **Prompt debugging**: set `DEBUG_PROMPTS=1` in `.env.local` to write full prompt payloads to `debug/prompts/*.json` before each generation call. Each file contains `timestamp`, `user` (user ID), `model`, `systemMessage`, and `userMessage`. The `debug/` directory is gitignored.
+- **Prompt debugging**: set `DEBUG_PROMPTS=1` in `.env.local` to write full prompt payloads to `debug/prompts/*.json` before each generation call. Each file contains `timestamp`, `user` (user ID), `model`, `max_tokens`, `temperature`, `systemMessage`, and `userMessage`. The `debug/` directory is gitignored.
 
 ### Static Content (i18n locale files)
 - 3 genres and 10 keywords per genre live in `src/lib/i18n/locales/en.ts` and `es.ts` — not in a separate data file

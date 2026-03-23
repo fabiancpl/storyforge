@@ -7,12 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, BookOpen, CheckCircle, Lock, Star, MessageSquare, XCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
-
-const genreBadgeMap: Record<string, string> = {
-  horror: 'bg-red-900/40 text-red-300 border-red-700/40',
-  fantasy: 'bg-amber-900/40 text-amber-300 border-amber-700/40',
-  'sci-fi': 'bg-cyan-900/40 text-cyan-300 border-cyan-700/40',
-};
+import { genreBadgeMap } from '@/lib/genre-styles';
 
 const statusBadgeMap: Record<string, { class: string; icon: React.ReactNode }> = {
   active: { class: 'bg-green-900/40 text-green-300 border-green-700/40', icon: <BookOpen className="w-3 h-3" /> },

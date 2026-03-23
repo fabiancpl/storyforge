@@ -8,16 +8,11 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Star, Clock, BookOpen, CheckCircle, XCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
+import { genreBadgeMap } from '@/lib/genre-styles';
 
 interface StoryCardProps {
   story: Story;
 }
-
-const genreBadgeMap: Record<string, string> = {
-  horror: 'bg-red-900/40 text-red-300 border-red-700/40',
-  fantasy: 'bg-amber-900/40 text-amber-300 border-amber-700/40',
-  'sci-fi': 'bg-cyan-900/40 text-cyan-300 border-cyan-700/40',
-};
 
 function formatCountdown(isoDate: string): string {
   const diff = new Date(isoDate).getTime() - Date.now();
@@ -113,16 +108,16 @@ export function StoryCard({ story }: StoryCardProps) {
             <h3 className="font-semibold text-white text-base leading-tight mb-1.5 truncate">
               {story.title}
             </h3>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               <Badge
                 variant="outline"
-                className={clsx('text-xs border', genreBadgeMap[story.genre])}
+                className={clsx('border', genreBadgeMap[story.genre])}
               >
                 {genre?.emoji} {genreLabel}
               </Badge>
               <Badge
                 variant="outline"
-                className={clsx('text-xs border flex items-center gap-1', statusInfo.class)}
+                className={clsx('border flex items-center gap-1', statusInfo.class)}
               >
                 {statusInfo.icon}
                 {statusInfo.label}

@@ -51,7 +51,6 @@ export const es: Translations = {
     nextAdventure: '¿Listo para tu próxima aventura?',
     startNew: 'Comenzar una nueva historia',
     recentCompleted: 'Completada recientemente',
-    chaptersCount: '5 capítulos',
     overview: 'Resumen',
     status: {
       feedbackRequired: 'Tu opinión es importante',

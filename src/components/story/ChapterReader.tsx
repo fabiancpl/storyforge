@@ -7,18 +7,13 @@ import { Button } from '@/components/ui/button';
 import { CheckCircle, Lock, Circle, ArrowLeft, ArrowRight } from 'lucide-react';
 import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
+import { genreBadgeMap } from '@/lib/genre-styles';
 
 interface ChapterReaderProps {
   story: Story;
   chapter: Chapter;
   children?: React.ReactNode; // slot for feedback form or next-chapter CTA
 }
-
-const genreBadgeMap: Record<string, string> = {
-  horror: 'bg-red-900/40 text-red-300 border-red-700/40',
-  fantasy: 'bg-amber-900/40 text-amber-300 border-amber-700/40',
-  'sci-fi': 'bg-cyan-900/40 text-cyan-300 border-cyan-700/40',
-};
 
 export function ChapterReader({ story, chapter, children }: ChapterReaderProps) {
   const genre = t.genres.find((g) => g.id === story.genre);
@@ -89,11 +84,11 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
       </div>
 
       {/* Chapter content */}
-      <article className="mb-12">
+      <article className="mb-6">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-white mb-2 leading-tight tracking-tight">
           {t.chapterReader.chapterTitle(chapter.number, chapter.title)}
         </h1>
-        <p className="text-zinc-500 text-sm mb-10 font-medium">
+        <p className="text-zinc-500 text-sm mb-6 font-medium">
           {new Date(chapter.unlockedAt).toLocaleDateString(t.storyOverview.dateLocale, {
             year: 'numeric',
             month: 'long',
@@ -118,7 +113,7 @@ export function ChapterReader({ story, chapter, children }: ChapterReaderProps) 
       </article>
 
       {/* Navigation between chapters */}
-      <div className="flex justify-between items-center gap-3 mb-8 pt-5 border-t border-white/10">
+      <div className="flex justify-between items-center gap-3 mb-6 pt-5 border-t border-white/10">
         {chapter.number > 1 ? (
           <Link href={`/story/${story.id}/chapter/${chapter.number - 1}`} className="flex-1 sm:flex-none">
             <Button variant="outline" className="w-full sm:w-auto border-zinc-700 text-zinc-300 hover:text-white hover:border-zinc-500 gap-2">

@@ -104,21 +104,12 @@ function AbandonConfirm({
     <div className="flex items-center gap-3 bg-red-950/30 border border-red-800/40 rounded-xl p-4">
       <XCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
       <p className="text-xs text-red-300 flex-1">{t.chapter.abandonConfirmText}</p>
-      <div className="flex items-center gap-2 flex-shrink-0">
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={onCancel}
-          disabled={loading}
-          className="text-zinc-400 hover:text-white text-xs"
-        >
-          {t.chapter.abandonCancel}
-        </Button>
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-shrink-0">
         <Button
           size="sm"
           onClick={onConfirm}
           disabled={loading}
-          className="bg-red-700 hover:bg-red-600 text-white text-xs min-w-[90px]"
+          className="sm:order-2 bg-red-700 hover:bg-red-600 text-white text-xs min-w-[90px]"
         >
           {loading ? (
             <>
@@ -128,6 +119,15 @@ function AbandonConfirm({
           ) : (
             t.chapter.abandonConfirm
           )}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={onCancel}
+          disabled={loading}
+          className="text-zinc-400 hover:text-white text-xs"
+        >
+          {t.chapter.abandonCancel}
         </Button>
       </div>
     </div>
@@ -305,19 +305,21 @@ export function ChapterPageClient({ story, chapter }: Props) {
                     </p>
                     <p className="text-xs text-zinc-400 mt-0.5">{t.chapter.cooldownSubtext}</p>
                   </div>
-                  {!abandonConfirm && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setAbandonConfirm(true)}
-                      className="text-zinc-500 hover:text-red-400 hover:bg-red-950/30 text-xs gap-1"
-                    >
-                      <XCircle className="w-3.5 h-3.5" />
-                      {t.chapter.abandonStory}
-                    </Button>
-                  )}
                 </div>
-                {abandonConfirm && <AbandonConfirm onConfirm={handleAbandon} onCancel={() => setAbandonConfirm(false)} loading={abandoning} />}
+                {abandonConfirm
+                  ? <AbandonConfirm onConfirm={handleAbandon} onCancel={() => setAbandonConfirm(false)} loading={abandoning} />
+                  : <div className="flex justify-center">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setAbandonConfirm(true)}
+                        className="text-zinc-500 hover:text-red-400 hover:bg-red-950/30 text-xs gap-1"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        {t.chapter.abandonStory}
+                      </Button>
+                    </div>
+                }
               </div>
             ) : canUnlockNext ? (
               <div className="space-y-2">
@@ -331,8 +333,19 @@ export function ChapterPageClient({ story, chapter }: Props) {
                       {unlocking ? t.chapter.writingNext : t.chapter.yourNextChapterAwaits}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {!abandonConfirm && (
+                  <Button
+                    size="sm"
+                    onClick={handleUnlockNext}
+                    disabled={unlocking || abandonConfirm}
+                    className="bg-green-600 hover:bg-green-500 text-white text-xs gap-1"
+                  >
+                    {t.chapter.readNext}
+                    <ArrowRight className="w-3 h-3" />
+                  </Button>
+                </div>
+                {abandonConfirm
+                  ? <AbandonConfirm onConfirm={handleAbandon} onCancel={() => setAbandonConfirm(false)} loading={abandoning} />
+                  : <div className="flex justify-center">
                       <Button
                         size="sm"
                         variant="ghost"
@@ -343,19 +356,8 @@ export function ChapterPageClient({ story, chapter }: Props) {
                         <XCircle className="w-3.5 h-3.5" />
                         {t.chapter.abandonStory}
                       </Button>
-                    )}
-                    <Button
-                      size="sm"
-                      onClick={handleUnlockNext}
-                      disabled={unlocking || abandonConfirm}
-                      className="bg-green-600 hover:bg-green-500 text-white text-xs gap-1"
-                    >
-                      {t.chapter.readNext}
-                      <ArrowRight className="w-3 h-3" />
-                    </Button>
-                  </div>
-                </div>
-                {abandonConfirm && <AbandonConfirm onConfirm={handleAbandon} onCancel={() => setAbandonConfirm(false)} loading={abandoning} />}
+                    </div>
+                }
                 {unlockError && (
                   <div className="flex items-start gap-2 text-red-400 text-xs px-1">
                     <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />

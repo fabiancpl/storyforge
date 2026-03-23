@@ -16,20 +16,16 @@ Responde únicamente con la siguiente estructura, sin comentarios, preámbulos n
 
 **Al escribir el Capítulo 1** (título + primer capítulo):
 
-```
 <story-title>Título de la historia</story-title>
 <chapter-title>Título del capítulo</chapter-title>
 
-[Contenido del capítulo, aproximadamente 1.100 palabras]
-```
+[Contenido del capítulo, aproximadamente 1.000 palabras]
 
 **Al escribir los Capítulos 2 al 5** (solo el capítulo, sin título de historia):
 
-```
 <chapter-title>Título del capítulo</chapter-title>
 
-[Contenido del capítulo, aproximadamente 1.100 palabras]
-```
+[Contenido del capítulo, aproximadamente 1.000 palabras]
 
 Tanto el título de la historia como de los capítulos deben ser evocadores, específicos al material semilla de la historia o del capítulo correspondiente.
 

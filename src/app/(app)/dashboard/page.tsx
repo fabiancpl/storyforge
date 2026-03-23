@@ -8,7 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import {
   BookOpen,
-  Clock,
   Plus,
   Star,
   CheckCircle,
@@ -21,12 +20,7 @@ import {
 import { clsx } from 'clsx';
 import { Story } from '@/lib/types';
 import { t } from '@/lib/i18n';
-
-const genreBadgeMap: Record<string, string> = {
-  horror: 'bg-red-900/40 text-red-300 border-red-700/40',
-  fantasy: 'bg-amber-900/40 text-amber-300 border-amber-700/40',
-  'sci-fi': 'bg-cyan-900/40 text-cyan-300 border-cyan-700/40',
-};
+import { genreBadgeMap } from '@/lib/genre-styles';
 
 function formatCountdown(isoDate: string): string {
   const diff = new Date(isoDate).getTime() - Date.now();
@@ -43,6 +37,9 @@ function ActiveStoryCard({ story }: { story: Story }) {
   const hasFeedback = currentChapter?.feedback != null;
   const chaptersWithFeedback = story.chapters.filter((c) => c.feedback != null).length;
   const progressPct = (chaptersWithFeedback / 5) * 100;
+  const avgRating = chaptersWithFeedback > 0
+    ? story.chapters.filter((c) => c.feedback).reduce((s, c) => s + (c.feedback?.rating ?? 0), 0) / chaptersWithFeedback
+    : null;
 
   const nextAvailable = story.nextChapterAvailableAt
     ? new Date(story.nextChapterAvailableAt)
@@ -102,19 +99,25 @@ function ActiveStoryCard({ story }: { story: Story }) {
 
   return (
     <Card className="bg-zinc-900/60 border-white/10">
-      <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-2">
+      <CardHeader>
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             <CardTitle className="text-xl text-white">{story.title}</CardTitle>
             <Badge
               variant="outline"
-              className={clsx('border text-xs flex-shrink-0', genreBadgeMap[story.genre])}
+              className={clsx('border', genreBadgeMap[story.genre])}
             >
               {genre?.emoji} {genreLabel}
             </Badge>
+            {avgRating !== null && (
+              <div className="flex items-center gap-1 text-yellow-400">
+                <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                <span className="text-xs font-medium">{avgRating.toFixed(1)}</span>
+              </div>
+            )}
           </div>
           <Link href={`/story/${story.id}`}>
-            <Button variant="ghost" size="sm" className="text-zinc-400 hover:text-white text-xs">
+            <Button variant="outline" size="sm" className="border-zinc-700 text-zinc-400 hover:text-white flex-shrink-0">
               {t.dashboard.overview}
             </Button>
           </Link>
@@ -298,31 +301,20 @@ export default async function DashboardPage() {
         <div>
           <h2 className="text-base font-semibold text-white mb-3">{t.dashboard.recentCompleted}</h2>
           <Card className="bg-zinc-900/60 border-white/10">
-            <CardContent className="pt-4 pb-4">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="text-sm font-medium text-white truncate">
-                      {recentCompleted.title}
-                    </h3>
-                    <Badge
-                      variant="outline"
-                      className={clsx(
-                        'text-xs border flex-shrink-0',
-                        genreBadgeMap[recentCompleted.genre]
-                      )}
-                    >
-                      {t.genres.find((g) => g.id === recentCompleted.genre)?.emoji}{' '}
-                      {t.genres.find((g) => g.id === recentCompleted.genre)?.label}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs text-zinc-400">
-                    <span className="flex items-center gap-1">
-                      <BookOpen className="w-3 h-3" />
-                      {t.dashboard.chaptersCount}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+            <CardHeader>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-sm font-medium text-white truncate">{recentCompleted.title}</h3>
+                  <Badge
+                    variant="outline"
+                    className={clsx('border', genreBadgeMap[recentCompleted.genre])}
+                  >
+                    {t.genres.find((g) => g.id === recentCompleted.genre)?.emoji}{' '}
+                    {t.genres.find((g) => g.id === recentCompleted.genre)?.label}
+                  </Badge>
+                  <div className="flex items-center gap-1 text-yellow-400">
+                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                    <span className="text-xs font-medium">
                       {(
                         recentCompleted.chapters
                           .filter((c) => c.feedback)
@@ -330,14 +322,6 @@ export default async function DashboardPage() {
                         recentCompleted.chapters.filter((c) => c.feedback).length
                       ).toFixed(1)}
                     </span>
-                    {recentCompleted.completedAt && (
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {new Date(recentCompleted.completedAt).toLocaleDateString(
-                          t.storyOverview.dateLocale
-                        )}
-                      </span>
-                    )}
                   </div>
                 </div>
                 <Link href={`/story/${recentCompleted.id}`}>
@@ -350,7 +334,7 @@ export default async function DashboardPage() {
                   </Button>
                 </Link>
               </div>
-            </CardContent>
+            </CardHeader>
           </Card>
         </div>
       )}

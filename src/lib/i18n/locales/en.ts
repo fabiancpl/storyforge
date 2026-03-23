@@ -50,7 +50,6 @@ export const en = {
     nextAdventure: 'Ready for your next adventure?',
     startNew: 'Start a new story',
     recentCompleted: 'Recently completed',
-    chaptersCount: '5 chapters',
     overview: 'Overview',
     status: {
       feedbackRequired: 'Feedback required',

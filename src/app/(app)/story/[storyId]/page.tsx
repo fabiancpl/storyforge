@@ -151,7 +151,8 @@ export default async function StoryOverviewPage({
                       <p className="text-sm font-medium text-white truncate">{chapter.title}</p>
                       <p className="text-xs text-zinc-500 mt-0.5">
                         {new Date(chapter.unlockedAt).toLocaleDateString(
-                          t.storyOverview.dateLocale
+                          t.storyOverview.dateLocale,
+                          { year: 'numeric', month: 'long', day: 'numeric' }
                         )}
                         {hasFeedback && chapter.feedback && (
                           <span className="ml-2 inline-flex items-center gap-1 text-yellow-400/80">

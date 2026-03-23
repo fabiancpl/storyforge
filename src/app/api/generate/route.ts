@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { auth } from '@/auth';
 import { getStoryById } from '@/lib/queries/stories';
-import { createFirstChapterStream, createNextChapterStream } from '@/lib/claude';
+import { createFirstChapterStream, createNextChapterStream, saveDebugResponse } from '@/lib/claude';
 import { Genre, Keyword } from '@/lib/types';
 
 export async function POST(req: NextRequest) {
@@ -29,8 +29,8 @@ export async function POST(req: NextRequest) {
       if (!genre || !Array.isArray(keywords)) {
         return new Response('Missing genre or keywords', { status: 400 });
       }
-      const anthropicStream = createFirstChapterStream(genre, keywords, session.user.id);
-      return streamResponse(anthropicStream);
+      const { stream, debugFile } = createFirstChapterStream(genre, keywords, session.user.id);
+      return streamResponse(stream, debugFile);
     }
 
     if (type === 'next') {
@@ -58,8 +58,8 @@ export async function POST(req: NextRequest) {
         return new Response('No more chapters available', { status: 400 });
       }
 
-      const anthropicStream = createNextChapterStream(story, chapterNumber, session.user.id);
-      return streamResponse(anthropicStream);
+      const { stream, debugFile } = createNextChapterStream(story, chapterNumber, session.user.id);
+      return streamResponse(stream, debugFile);
     }
 
     return new Response('Invalid type — must be "first" or "next"', { status: 400 });
@@ -70,21 +70,25 @@ export async function POST(req: NextRequest) {
 }
 
 function streamResponse(
-  anthropicStream: ReturnType<typeof createFirstChapterStream>
+  anthropicStream: ReturnType<typeof createFirstChapterStream>['stream'],
+  debugFile: string | null
 ): Response {
   const encoder = new TextEncoder();
 
   const readable = new ReadableStream({
     async start(controller) {
+      const chunks: string[] = [];
       try {
         for await (const event of anthropicStream) {
           if (
             event.type === 'content_block_delta' &&
             event.delta.type === 'text_delta'
           ) {
+            chunks.push(event.delta.text);
             controller.enqueue(encoder.encode(event.delta.text));
           }
         }
+        if (debugFile) saveDebugResponse(debugFile, chunks.join(''));
         controller.close();
       } catch (err) {
         controller.error(err);

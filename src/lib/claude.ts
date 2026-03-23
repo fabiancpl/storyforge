@@ -4,14 +4,25 @@ import { join } from 'path';
 import { Genre, Keyword, Story } from './types';
 import { t } from './i18n';
 
-function debugPrompt(systemMessage: string, userMessage: string, model: string, userId: string): void {
-  if (!process.env.DEBUG_PROMPTS) return;
+function debugPrompt(systemMessage: string, userMessage: string, model: string, userId: string): string | null {
+  if (!process.env.DEBUG_PROMPTS) return null;
   const dir = join(process.cwd(), 'debug', 'prompts');
   mkdirSync(dir, { recursive: true });
   const timestamp = new Date().toISOString();
-  const filename = `${timestamp.replace(/[:.]/g, '-')}.json`;
+  const filepath = join(dir, `${timestamp.replace(/[:.]/g, '-')}.json`);
   const payload = { timestamp, user: userId, model, systemMessage, userMessage };
-  writeFileSync(join(dir, filename), JSON.stringify(payload, null, 2), 'utf-8');
+  writeFileSync(filepath, JSON.stringify(payload, null, 2), 'utf-8');
+  return filepath;
+}
+
+export function saveDebugResponse(filepath: string, response: string): void {
+  try {
+    const payload = JSON.parse(readFileSync(filepath, 'utf-8'));
+    payload.response = response;
+    writeFileSync(filepath, JSON.stringify(payload, null, 2), 'utf-8');
+  } catch {
+    // non-critical — ignore errors writing debug files
+  }
 }
 
 function loadSystemPrompt(): string {
@@ -66,11 +77,16 @@ function buildNextChapterPrompt(story: Story, chapterNumber: number): string {
   ].join('\n');
 }
 
+export type ChapterStream = {
+  stream: ReturnType<Anthropic['messages']['stream']>;
+  debugFile: string | null;
+};
+
 export function createFirstChapterStream(
   genre: Genre,
   keywords: Keyword[],
   userId: string
-): ReturnType<Anthropic['messages']['stream']> {
+): ChapterStream {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error('ANTHROPIC_API_KEY is not set');
   }
@@ -78,15 +94,15 @@ export function createFirstChapterStream(
   const model = getModel();
   const systemMessage = loadSystemPrompt();
   const userMessage = buildFirstChapterPrompt(genre, keywords);
-  debugPrompt(systemMessage, userMessage, model, userId);
-  return client.messages.stream({ model, max_tokens: 2048, system: systemMessage, messages: [{ role: 'user', content: userMessage }] });
+  const debugFile = debugPrompt(systemMessage, userMessage, model, userId);
+  return { stream: client.messages.stream({ model, max_tokens: 2048, system: systemMessage, messages: [{ role: 'user', content: userMessage }] }), debugFile };
 }
 
 export function createNextChapterStream(
   story: Story,
   chapterNumber: number,
   userId: string
-): ReturnType<Anthropic['messages']['stream']> {
+): ChapterStream {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error('ANTHROPIC_API_KEY is not set');
   }
@@ -94,6 +110,6 @@ export function createNextChapterStream(
   const model = getModel();
   const systemMessage = loadSystemPrompt();
   const userMessage = buildNextChapterPrompt(story, chapterNumber);
-  debugPrompt(systemMessage, userMessage, model, userId);
-  return client.messages.stream({ model, max_tokens: 2048, system: systemMessage, messages: [{ role: 'user', content: userMessage }] });
+  const debugFile = debugPrompt(systemMessage, userMessage, model, userId);
+  return { stream: client.messages.stream({ model, max_tokens: 2048, system: systemMessage, messages: [{ role: 'user', content: userMessage }] }), debugFile };
 }

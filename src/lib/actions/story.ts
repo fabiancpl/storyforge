@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { toDbGenre } from '@/lib/db-helpers';
 import { Genre, Keyword } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
+import { Prisma } from '@prisma/client';
 
 export async function startStory(
   genre: Genre,
@@ -120,15 +121,22 @@ export async function unlockNextChapter(
   const nextNum = story.currentChapter + 1;
   if (nextNum > 5) return { error: 'No more chapters available' };
 
-  await prisma.$transaction(async (tx) => {
-    await tx.chapter.create({
-      data: { storyId, number: nextNum, title: chapterTitle, content: chapterContent },
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.chapter.create({
+        data: { storyId, number: nextNum, title: chapterTitle, content: chapterContent },
+      });
+      await tx.story.update({
+        where: { id: storyId },
+        data: { currentChapter: nextNum, nextChapterAvailableAt: null },
+      });
     });
-    await tx.story.update({
-      where: { id: storyId },
-      data: { currentChapter: nextNum, nextChapterAvailableAt: null },
-    });
-  });
+  } catch (err) {
+    if (!(err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002')) {
+      throw err;
+    }
+    // Chapter already exists from a concurrent request — just navigate to it
+  }
 
   revalidatePath(`/story/${storyId}`);
   revalidatePath('/dashboard');

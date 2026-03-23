@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { submitFeedback, unlockNextChapter, abandonStory } from '@/lib/actions/story';
 import { generateNextChapter, StreamProgress } from '@/lib/generate-client';
@@ -13,12 +13,34 @@ import { clsx } from 'clsx';
 import { Story, Chapter, Feedback } from '@/lib/types';
 import { t } from '@/lib/i18n';
 
-function formatCountdown(isoDate: string): string {
-  const diff = new Date(isoDate).getTime() - Date.now();
-  if (diff <= 0) return t.chapter.availableNow;
-  const h = Math.floor(diff / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  return `${h}h ${m}m`;
+function useCountdown(isoDate: string | undefined, onExpire?: () => void): string {
+  const calc = () => {
+    if (!isoDate) return '';
+    const diff = new Date(isoDate).getTime() - Date.now();
+    if (diff <= 0) return t.chapter.availableNow;
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    return `${h}h ${m}m ${s}s`;
+  };
+
+  const [label, setLabel] = useState(calc);
+
+  useEffect(() => {
+    if (!isoDate) return;
+    const id = setInterval(() => {
+      const next = calc();
+      setLabel(next);
+      if (next === t.chapter.availableNow) {
+        clearInterval(id);
+        onExpire?.();
+      }
+    }, 1_000);
+    return () => clearInterval(id);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isoDate]);
+
+  return label;
 }
 
 function StarDisplay({ rating }: { rating: number }) {
@@ -58,7 +80,11 @@ function FeedbackDisplay({ feedback }: { feedback: Feedback }) {
       )}
       <p className="text-xs text-zinc-600">
         {t.chapter.submitted(
-          new Date(feedback.submittedAt).toLocaleDateString(t.storyOverview.dateLocale)
+          new Date(feedback.submittedAt).toLocaleDateString(t.storyOverview.dateLocale, {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          })
         )}
       </p>
     </div>
@@ -110,32 +136,42 @@ function AbandonConfirm({
 
 interface Props {
   story: Story;
-  chapter: Chapter;
+  chapter?: Chapter;
 }
 
 export function ChapterPageClient({ story, chapter }: Props) {
   const router = useRouter();
-  const chapterNum = chapter.number;
+  const chapterNum = chapter?.number ?? story.currentChapter + 1;
   const [submitting, setSubmitting] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [abandonConfirm, setAbandonConfirm] = useState(false);
   const [abandoning, setAbandoning] = useState(false);
-  const [streamPhase, setStreamPhase] = useState<'idle' | 'streaming' | 'saving'>('idle');
+  const [streamPhase, setStreamPhase] = useState<'idle' | 'streaming' | 'saving'>(
+    chapter ? 'idle' : 'streaming'
+  );
   const [streamProgress, setStreamProgress] = useState<StreamProgress>({ content: '' });
 
   const isLastChapter = chapterNum >= 5;
-  const hasFeedback = chapter.feedback != null;
+  const hasFeedback = chapter?.feedback != null;
   const isCurrentChapter = chapterNum === story.currentChapter;
   const isActiveStory = story.status === 'active';
 
   const nextAvailable = story.nextChapterAvailableAt
     ? new Date(story.nextChapterAvailableAt)
     : null;
-  const isOnCooldown = nextAvailable && nextAvailable > new Date();
+  const [isOnCooldown, setIsOnCooldown] = useState(
+    () => nextAvailable != null && nextAvailable > new Date()
+  );
+  useEffect(() => {
+    setIsOnCooldown(nextAvailable != null && nextAvailable > new Date());
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [story.nextChapterAvailableAt]);
 
   const canUnlockNext =
     isActiveStory && hasFeedback && isCurrentChapter && !isLastChapter && !isOnCooldown;
+
+  const countdown = useCountdown(story.nextChapterAvailableAt, () => setIsOnCooldown(false));
 
   const handleFeedbackSubmit = async (data: {
     rating: number;
@@ -143,7 +179,7 @@ export function ChapterPageClient({ story, chapter }: Props) {
     toneHint?: string;
   }) => {
     setSubmitting(true);
-    await submitFeedback(story.id, chapter.id, data.rating, data.text, data.toneHint);
+    await submitFeedback(story.id, chapter!.id, data.rating, data.text, data.toneHint);
     setSubmitting(false);
     router.refresh();
   };
@@ -180,6 +216,15 @@ export function ChapterPageClient({ story, chapter }: Props) {
       setStreamPhase('idle');
     }
   };
+
+  const autoGenerateStarted = useRef(false);
+  useEffect(() => {
+    if (!chapter && !autoGenerateStarted.current) {
+      autoGenerateStarted.current = true;
+      handleUnlockNext();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (streamPhase === 'streaming' || streamPhase === 'saving') {
     return (
@@ -218,6 +263,8 @@ export function ChapterPageClient({ story, chapter }: Props) {
     );
   }
 
+  if (!chapter) return null;
+
   return (
     <ChapterReader story={story} chapter={chapter}>
       <div className="space-y-4 pb-20 lg:pb-8">
@@ -254,7 +301,7 @@ export function ChapterPageClient({ story, chapter }: Props) {
                   <Timer className="w-5 h-5 text-orange-400 flex-shrink-0" />
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-orange-300">
-                      {t.chapter.nextChapterIn(formatCountdown(story.nextChapterAvailableAt!))}
+                      {t.chapter.nextChapterIn(countdown)}
                     </p>
                     <p className="text-xs text-zinc-400 mt-0.5">{t.chapter.cooldownSubtext}</p>
                   </div>

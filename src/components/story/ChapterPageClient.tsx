@@ -6,6 +6,7 @@ import { submitFeedback, unlockNextChapter, abandonStory } from '@/lib/actions/s
 import { generateNextChapter, StreamProgress } from '@/lib/generate-client';
 import { ChapterReader } from './ChapterReader';
 import { FeedbackForm } from './FeedbackForm';
+import { AbandonConfirm } from './AbandonStoryButton';
 import { Button } from '@/components/ui/button';
 import { Star, CheckCircle, Timer, Sparkles, ArrowRight, AlertCircle, XCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
@@ -63,48 +64,6 @@ function FeedbackDisplay({ feedback }: { feedback: Feedback }) {
   );
 }
 
-function AbandonConfirm({
-  onConfirm,
-  onCancel,
-  loading,
-}: {
-  onConfirm: () => void;
-  onCancel: () => void;
-  loading: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-3 bg-red-950/30 border border-red-800/40 rounded-xl p-4">
-      <XCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
-      <p className="text-xs text-red-300 flex-1">{t.chapter.abandonConfirmText}</p>
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-shrink-0">
-        <Button
-          size="sm"
-          onClick={onConfirm}
-          disabled={loading}
-          className="sm:order-2 bg-red-700 hover:bg-red-600 text-white text-xs min-w-[90px]"
-        >
-          {loading ? (
-            <>
-              <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              {t.chapter.abandoning}
-            </>
-          ) : (
-            t.chapter.abandonConfirm
-          )}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={onCancel}
-          disabled={loading}
-          className="text-zinc-400 hover:text-white text-xs"
-        >
-          {t.chapter.abandonCancel}
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 interface Props {
   story: Story;
@@ -165,7 +124,9 @@ export function ChapterPageClient({ story, chapter }: Props) {
   const handleUnlockNext = async () => {
     setUnlocking(true);
     setUnlockError(null);
-    const nextNum = chapterNum + 1;
+    // When auto-generating (no chapter prop), chapterNum IS the target chapter.
+    // When unlocking from within a chapter, the target is chapterNum + 1.
+    const nextNum = chapter ? chapterNum + 1 : chapterNum;
 
     try {
       setStreamPhase('streaming');
@@ -229,7 +190,7 @@ export function ChapterPageClient({ story, chapter }: Props) {
 
         <div className="mt-6 flex items-center gap-2 text-zinc-500 text-sm">
           <Loader2 className="w-4 h-4 animate-spin" />
-          {streamPhase === 'saving' ? t.newStory.saving : t.chapter.writingNext}
+          {streamPhase === 'saving' ? t.newStory.saving : t.newStory.writing}
         </div>
       </div>
     );

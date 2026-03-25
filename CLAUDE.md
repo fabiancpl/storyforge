@@ -79,13 +79,18 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
 ### Page Pattern
 Pages are **server wrappers** that fetch data and pass it to **client components** for interactivity:
 - `src/app/(app)/story/new/page.tsx` → `<NewStoryWizard>` (client)
+- `src/app/(app)/story/[storyId]/page.tsx` → `<ChapterList>` + `<AbandonStoryButton>` (both client)
 - `src/app/(app)/story/[storyId]/chapter/[num]/page.tsx` → `<ChapterPageClient>` (client)
+
+`<ChapterList>` must be a client component because it runs a live countdown (`useCountdown`) for the cooldown state. It derives chapter states from the `story` prop — no extra fetch needed.
+
+`<AbandonConfirm>` (the confirmation panel UI) and `<AbandonStoryButton>` (the full button + confirm flow) are both exported from `src/components/story/AbandonStoryButton.tsx`. `ChapterPageClient` imports `AbandonConfirm` from there to avoid duplication.
 
 ### Data Model (`src/lib/types.ts`)
 - `Story` contains an embedded `keywords: Keyword[]` array (snapshot at creation time)
 - `Chapter.number` is 1–5
 - `Feedback.toneHint` is optional; injected into next chapter generation prompt
-- `Story.nextChapterAvailableAt` is `null` until feedback submitted; then `now + 20h`
+- `Story.nextChapterAvailableAt` is `null` until feedback submitted; then `now + 20h`; reset to `null` again after the next chapter is unlocked
 - Genre stored as `sci_fi` enum in DB (hyphens not allowed in Postgres enums) — mapped at app boundary via `src/lib/db-helpers.ts`
 
 ### Story Generation
@@ -109,6 +114,8 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - Dark theme only (no toggle) — `<html class="dark">` set at root
 - Genre color palette: `red-*` Horror, `amber-*` Fantasy, `cyan-*` Sci-Fi
 - Status colors: green=active, blue=completed, yellow=feedback pending, orange=cooldown
+- Chapter list state colors: `purple-*`=read, `yellow-*`=feedback-pending, `orange-*`=cooldown, `green-*`=next-ready, `zinc-*`=locked
+- `next-ready` state requires `story.nextChapterAvailableAt != null` — this guard must match the chapter page's generation condition exactly
 - Card pattern: `bg-zinc-900/60 border border-white/10 rounded-xl`
 - shadcn/ui v4 uses base-ui primitives — no `asChild` prop on `DropdownMenuTrigger`; `Select` `onValueChange` accepts `string | null`
 

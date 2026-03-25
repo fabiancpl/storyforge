@@ -108,13 +108,15 @@ export const es: Translations = {
   },
 
   storyOverview: {
-    backToLibrary: 'Volver a Mis Historias',
+    backToLibrary: 'Volver',
     chapters: 'Capítulos',
     locked: 'Bloqueado',
     started: 'Iniciada el',
     completed: 'Completada el',
+    abandoned: 'Abandonada el',
     read: 'Leer',
     continue: 'Continuar',
+    chapterAvailable: 'Capítulo disponible',
     dateLocale: 'es-ES',
   },
 

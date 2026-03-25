@@ -3,11 +3,12 @@ import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { getStoryById } from '@/lib/queries/stories';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, BookOpen, CheckCircle, Lock, Star, MessageSquare, XCircle } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle, Star, XCircle } from 'lucide-react';
 import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
 import { genreBadgeMap } from '@/lib/genre-styles';
+import { ChapterList } from '@/components/story/ChapterList';
+import { AbandonStoryButton } from '@/components/story/AbandonStoryButton';
 
 const statusBadgeMap: Record<string, { class: string; icon: React.ReactNode }> = {
   active: { class: 'bg-green-900/40 text-green-300 border-green-700/40', icon: <BookOpen className="w-3 h-3" /> },
@@ -88,7 +89,7 @@ export default async function StoryOverviewPage({
           ))}
         </div>
 
-        <p className="text-xs text-zinc-500 mt-3">
+        <p className="text-sm text-zinc-500 font-medium mt-3">
           {t.storyOverview.started}{' '}
           {new Date(story.startedAt).toLocaleDateString(t.storyOverview.dateLocale, {
             year: 'numeric',
@@ -105,97 +106,24 @@ export default async function StoryOverviewPage({
               })}
             </>
           )}
+          {story.abandonedAt && (
+            <>
+              {' '}·{' '}{t.storyOverview.abandoned}{' '}
+              {new Date(story.abandonedAt).toLocaleDateString(t.storyOverview.dateLocale, {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </>
+          )}
         </p>
       </div>
 
       {/* Chapter list */}
-      <div>
-        <h2 className="text-base font-semibold text-white mb-3">{t.storyOverview.chapters}</h2>
-        <div className="space-y-2">
-          {Array.from({ length: 5 }, (_, i) => i + 1).map((num) => {
-            const chapter = story.chapters.find((c) => c.number === num);
-            const isUnlocked = chapter != null;
-            const hasFeedback = chapter?.feedback != null;
-
-            return (
-              <div
-                key={num}
-                className={clsx(
-                  'flex items-center gap-4 p-4 rounded-xl border transition-colors',
-                  isUnlocked
-                    ? 'bg-zinc-900/60 border-white/10 hover:border-white/20'
-                    : 'bg-zinc-900/20 border-zinc-800/40 opacity-50'
-                )}
-              >
-                <div
-                  className={clsx(
-                    'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold',
-                    hasFeedback
-                      ? 'bg-purple-600/20 text-purple-400 border border-purple-500/40'
-                      : isUnlocked
-                        ? 'bg-zinc-700/60 text-white border border-zinc-600/40'
-                        : 'bg-zinc-800/60 text-zinc-600 border border-zinc-700/40'
-                  )}
-                >
-                  {num}
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  {isUnlocked ? (
-                    <>
-                      <p className="text-sm font-medium text-white truncate">{chapter.title}</p>
-                      <p className="text-xs text-zinc-500 mt-0.5">
-                        {new Date(chapter.unlockedAt).toLocaleDateString(
-                          t.storyOverview.dateLocale,
-                          { year: 'numeric', month: 'long', day: 'numeric' }
-                        )}
-                        {hasFeedback && chapter.feedback && (
-                          <span className="ml-2 inline-flex items-center gap-1 text-yellow-400/80">
-                            <Star className="w-2.5 h-2.5 fill-current" />
-                            {chapter.feedback.rating}/5
-                          </span>
-                        )}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="text-sm text-zinc-600">{t.storyOverview.locked}</p>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  {hasFeedback ? (
-                    <>
-                      <CheckCircle className="w-4 h-4 text-purple-400" />
-                      <Link href={`/story/${story.id}/chapter/${num}`}>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-xs text-zinc-400 hover:text-white h-7 px-2"
-                        >
-                          {t.storyOverview.read}
-                        </Button>
-                      </Link>
-                    </>
-                  ) : isUnlocked ? (
-                    <>
-                      <MessageSquare className="w-4 h-4 text-yellow-400" />
-                      <Link href={`/story/${story.id}/chapter/${num}`}>
-                        <Button
-                          size="sm"
-                          className="text-xs bg-purple-600 hover:bg-purple-500 text-white h-7 px-2"
-                        >
-                          {story.status === 'active' ? t.storyOverview.continue : t.storyOverview.read}
-                        </Button>
-                      </Link>
-                    </>
-                  ) : (
-                    <Lock className="w-4 h-4 text-zinc-600" />
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      <div className="space-y-4">
+        <h2 className="text-base font-semibold text-white">{t.storyOverview.chapters}</h2>
+        <ChapterList story={story} />
+        {story.status === 'active' && <AbandonStoryButton storyId={story.id} />}
       </div>
     </div>
   );

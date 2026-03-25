@@ -106,13 +106,15 @@ export const en = {
   },
 
   storyOverview: {
-    backToLibrary: 'Back to Library',
+    backToLibrary: 'Back',
     chapters: 'Chapters',
     locked: 'Locked',
     started: 'Started',
     completed: 'Completed',
+    abandoned: 'Abandoned',
     read: 'Read',
     continue: 'Continue',
+    chapterAvailable: 'Chapter available',
     dateLocale: 'en-US',
   },
 

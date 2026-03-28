@@ -10,6 +10,8 @@ type ModelParams = {
   temperature: number;
 };
 
+type MessageParam = Anthropic.MessageParam;
+
 function getModelParams(): ModelParams {
   return {
     model: process.env.STORY_MODEL ?? 'claude-sonnet-4-6',
@@ -18,21 +20,21 @@ function getModelParams(): ModelParams {
   };
 }
 
-function debugPrompt(systemMessage: string, userMessage: string, params: ModelParams, userId: string): string | null {
+function debugPrompt(system: string, messages: MessageParam[], params: ModelParams, userId: string): string | null {
   if (!process.env.DEBUG_PROMPTS) return null;
   const dir = join(process.cwd(), 'debug', 'prompts');
   mkdirSync(dir, { recursive: true });
   const timestamp = new Date().toISOString();
   const filepath = join(dir, `${timestamp.replace(/[:.]/g, '-')}.json`);
-  const payload = { timestamp, user: userId, ...params, systemMessage, userMessage };
+  const payload = { timestamp, user: userId, ...params, system, messages };
   writeFileSync(filepath, JSON.stringify(payload, null, 2), 'utf-8');
   return filepath;
 }
 
 export function saveDebugResponse(filepath: string, response: string): void {
   try {
-    const payload = JSON.parse(readFileSync(filepath, 'utf-8'));
-    payload.response = response;
+    const payload = JSON.parse(readFileSync(filepath, 'utf-8')) as { messages: MessageParam[] };
+    payload.messages = [...payload.messages, { role: 'assistant', content: response }];
     writeFileSync(filepath, JSON.stringify(payload, null, 2), 'utf-8');
   } catch {
     // non-critical — ignore errors writing debug files
@@ -54,37 +56,59 @@ function buildFirstChapterPrompt(genre: Genre, keywords: Keyword[]): string {
   return `${p.genre}: ${genreLabel}\n${p.keywords}: ${keywordList}\n\n${p.writeFirstChapter}`;
 }
 
-function buildNextChapterPrompt(story: Story, chapterNumber: number): string {
+/**
+ * Builds a multi-turn message array for generating a subsequent chapter.
+ *
+ * For chapter N, the conversation history is reconstructed as:
+ *   user    → "write chapter 1"
+ *   assistant → <story-title>...</story-title><chapter-title>...</chapter-title>\n\n[chapter 1 content]
+ *   user    → "[feedback for chapter 1]\n\nNow write Chapter 2."
+ *   assistant → <chapter-title>...</chapter-title>\n\n[chapter 2 content]
+ *   ...
+ *   user    → "[feedback for chapter N-1]\n\nNow write Chapter N."
+ */
+function buildNextChapterMessages(story: Story, chapterNumber: number): MessageParam[] {
   const p = t.promptLabels;
+  const genreLabel = t.genres.find((g) => g.id === story.genre)?.label ?? story.genre;
   const keywordList = story.keywords.map((k) => k.label).join(' · ');
 
+  const messages: MessageParam[] = [];
+
+  // First turn: request chapter 1
+  messages.push({
+    role: 'user',
+    content: `${p.genre}: ${genreLabel}\n${p.keywords}: ${keywordList}\n\n${p.writeFirstChapter}`,
+  });
+
+  // For each previous chapter, add the assistant response and the next user turn
   const previousChapters = story.chapters
     .filter((c) => c.number < chapterNumber)
-    .map((c) => {
-      let section = `${p.chapterOf(c.number)} — ${c.title}:\n${c.content}`;
-      if (c.feedback) {
-        section += `\n\n${p.readerFeedback(c.feedback.rating)}: "${c.feedback.text}"`;
-        if (c.feedback.toneHint) {
-          const label = p.toneHints[c.feedback.toneHint] ?? c.feedback.toneHint;
-          section += `\n${p.toneHintLabel}: ${label}`;
-        }
-      }
-      return section;
-    })
-    .join('\n\n---\n\n');
+    .sort((a, b) => a.number - b.number);
 
-  const genreLabel = t.genres.find((g) => g.id === story.genre)?.label ?? story.genre;
-  return [
-    `${p.genre}: ${genreLabel}`,
-    `${p.keywords}: ${keywordList}`,
-    `${p.storyTitle}: ${story.title}`,
-    `Writing: ${p.chapterOf(chapterNumber)}`,
-    '',
-    `${p.previousChapters}:`,
-    previousChapters,
-    '',
-    p.writeChapter(chapterNumber),
-  ].join('\n');
+  for (const chapter of previousChapters) {
+    // Assistant: reconstruct the chapter as it was originally generated
+    const assistantContent =
+      chapter.number === 1
+        ? `<story-title>${story.title}</story-title>\n<chapter-title>${chapter.title}</chapter-title>\n\n${chapter.content}`
+        : `<chapter-title>${chapter.title}</chapter-title>\n\n${chapter.content}`;
+    messages.push({ role: 'assistant', content: assistantContent });
+
+    // User: feedback for this chapter + request for next chapter
+    const nextChapterNum = chapter.number + 1;
+    let userContent = '';
+    if (chapter.feedback) {
+      userContent += `${p.readerFeedback(chapter.feedback.rating)}: "${chapter.feedback.text}"`;
+      if (chapter.feedback.toneHint) {
+        const label = p.toneHints[chapter.feedback.toneHint] ?? chapter.feedback.toneHint;
+        userContent += `\n${p.toneHintLabel}: ${label}`;
+      }
+      userContent += '\n\n';
+    }
+    userContent += p.writeChapter(nextChapterNum);
+    messages.push({ role: 'user', content: userContent });
+  }
+
+  return messages;
 }
 
 export type ChapterStream = {
@@ -102,10 +126,10 @@ export function createFirstChapterStream(
   }
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   const params = getModelParams();
-  const systemMessage = loadSystemPrompt();
-  const userMessage = buildFirstChapterPrompt(genre, keywords);
-  const debugFile = debugPrompt(systemMessage, userMessage, params, userId);
-  return { stream: client.messages.stream({ ...params, system: systemMessage, messages: [{ role: 'user', content: userMessage }] }), debugFile };
+  const system = loadSystemPrompt();
+  const messages: MessageParam[] = [{ role: 'user', content: buildFirstChapterPrompt(genre, keywords) }];
+  const debugFile = debugPrompt(system, messages, params, userId);
+  return { stream: client.messages.stream({ ...params, system, messages }), debugFile };
 }
 
 export function createNextChapterStream(
@@ -118,8 +142,8 @@ export function createNextChapterStream(
   }
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   const params = getModelParams();
-  const systemMessage = loadSystemPrompt();
-  const userMessage = buildNextChapterPrompt(story, chapterNumber);
-  const debugFile = debugPrompt(systemMessage, userMessage, params, userId);
-  return { stream: client.messages.stream({ ...params, system: systemMessage, messages: [{ role: 'user', content: userMessage }] }), debugFile };
+  const system = loadSystemPrompt();
+  const messages = buildNextChapterMessages(story, chapterNumber);
+  const debugFile = debugPrompt(system, messages, params, userId);
+  return { stream: client.messages.stream({ ...params, system, messages }), debugFile };
 }

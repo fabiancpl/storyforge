@@ -46,9 +46,7 @@ export const en = {
     },
     currentStory: 'Current story',
     activeBadge: 'Active',
-    noActiveStory: 'No active story',
     nextAdventure: 'Ready for your next adventure?',
-    startNew: 'Start a new story',
     recentCompleted: 'Recently completed',
     overview: 'Overview',
     status: {
@@ -88,7 +86,7 @@ export const en = {
     backToDashboard: 'Back to Dashboard',
     recentlyAbandoned: 'Cooldown in progress',
     recentlyAbandonedSubtext: (time: string) =>
-      `You recently abandoned a story. You can start a new one in ${time}.`,
+      `You recently finished a story. You can start a new one in ${time}.`,
   },
 
   library: {

@@ -142,7 +142,13 @@ export function ChapterPageClient({ story, chapter }: Props) {
         return;
       }
 
-      router.push(`/story/${story.id}/chapter/${nextNum}`);
+      if (chapter) {
+        router.push(`/story/${story.id}/chapter/${nextNum}`);
+      } else {
+        // Auto-generate: we're already on the target URL, push() would be a no-op.
+        // Refresh re-fetches server component data so the chapter prop is populated.
+        router.refresh();
+      }
     } catch (err) {
       setUnlockError(err instanceof Error ? err.message : 'Generation failed. Please try again.');
       setUnlocking(false);

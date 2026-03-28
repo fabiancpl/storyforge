@@ -11,6 +11,7 @@ import { t } from '@/lib/i18n';
 import { genreBadgeMap } from '@/lib/genre-styles';
 import { ChapterProgressBar } from '@/components/story/ChapterProgressBar';
 import { useCountdown } from '@/lib/hooks/useCountdown';
+import { KeywordList } from '@/components/story/KeywordList';
 
 export function ActiveStoryCard({ story }: { story: Story }) {
   const genre = t.genres.find((g) => g.id === story.genre);
@@ -57,16 +58,7 @@ export function ActiveStoryCard({ story }: { story: Story }) {
 
       <CardContent className="space-y-4">
         {/* Keywords */}
-        <div className="flex flex-wrap gap-1.5">
-          {story.keywords.map((kw) => (
-            <span
-              key={kw.id}
-              className="text-xs px-2.5 py-0.5 bg-zinc-800/80 text-zinc-400 rounded-full border border-zinc-700/50"
-            >
-              {kw.label}
-            </span>
-          ))}
-        </div>
+        <KeywordList keywords={story.keywords} />
 
         {/* Chapter progress */}
         <div>

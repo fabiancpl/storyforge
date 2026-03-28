@@ -11,17 +11,25 @@ export default async function NewStoryPage() {
   const userId = session.user.id;
   const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 20 * 60 * 60 * 1000);
 
-  const [activeStory, recentlyAbandoned] = await Promise.all([
+  const cutoff = new Date(Date.now() - cooldownMs);
+  const [activeStory, recentlyEnded] = await Promise.all([
     getActiveStory(userId),
     prisma.story.findFirst({
-      where: { userId, status: 'abandoned', abandonedAt: { gte: new Date(Date.now() - cooldownMs) } },
-      select: { abandonedAt: true },
-      orderBy: { abandonedAt: 'desc' },
+      where: {
+        userId,
+        OR: [
+          { status: 'abandoned', abandonedAt: { gte: cutoff } },
+          { status: 'completed', completedAt: { gte: cutoff } },
+        ],
+      },
+      select: { abandonedAt: true, completedAt: true },
+      orderBy: [{ abandonedAt: 'desc' }, { completedAt: 'desc' }],
     }),
   ]);
 
-  const cooldownUntil = recentlyAbandoned?.abandonedAt
-    ? new Date(recentlyAbandoned.abandonedAt.getTime() + cooldownMs).toISOString()
+  const endedAt = recentlyEnded?.completedAt ?? recentlyEnded?.abandonedAt ?? null;
+  const cooldownUntil = endedAt
+    ? new Date(endedAt.getTime() + cooldownMs).toISOString()
     : null;
 
   return (

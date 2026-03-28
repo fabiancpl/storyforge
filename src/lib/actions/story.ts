@@ -25,14 +25,24 @@ export async function startStory(
   if (existing) return { error: 'You already have an active story' };
 
   const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 20 * 60 * 60 * 1000);
-  const recentlyAbandoned = await prisma.story.findFirst({
-    where: { userId, status: 'abandoned', abandonedAt: { gte: new Date(Date.now() - cooldownMs) } },
-    select: { abandonedAt: true },
-    orderBy: { abandonedAt: 'desc' },
+  const cutoff = new Date(Date.now() - cooldownMs);
+  const recentlyEnded = await prisma.story.findFirst({
+    where: {
+      userId,
+      OR: [
+        { status: 'abandoned', abandonedAt: { gte: cutoff } },
+        { status: 'completed', completedAt: { gte: cutoff } },
+      ],
+    },
+    select: { abandonedAt: true, completedAt: true },
+    orderBy: [{ abandonedAt: 'desc' }, { completedAt: 'desc' }],
   });
-  if (recentlyAbandoned?.abandonedAt) {
-    const availableAt = new Date(recentlyAbandoned.abandonedAt.getTime() + cooldownMs);
-    return { error: `cooldown:${availableAt.toISOString()}` };
+  if (recentlyEnded) {
+    const endedAt = recentlyEnded.completedAt ?? recentlyEnded.abandonedAt;
+    if (endedAt) {
+      const availableAt = new Date(endedAt.getTime() + cooldownMs);
+      return { error: `cooldown:${availableAt.toISOString()}` };
+    }
   }
 
   const story = await prisma.story.create({

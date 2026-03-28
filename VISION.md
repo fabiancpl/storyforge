@@ -105,7 +105,7 @@ Three genres are supported, each with a curated list of 10 keywords. Users selec
 | **Phase 1 — UI** | Full front-end with mocked backend. All user flows navigable. ✅ |
 | **Phase 2 — Auth & DB** | Google OAuth (Auth.js), Prisma schema, PostgreSQL on Supabase. ✅ |
 | **Phase 3 — Generation** | Claude API integration, streaming chapter generation, feedback-aware prompts. ✅ |
-| **Phase 4 — Polish** | Spanish localisation, performance, error handling. |
+| **Phase 4 — Polish** | Spanish localisation, performance, error handling. ✅ |
 | **Phase 5 — Notifications** | Notify the user when a new chapter/story is available via email and WhatsApp. |
 | **Phase 6 — Guest Flow** | Guest user: straight/anonymous story creation (first chapter) without signing in. Sign-up is required to unlock Chapter 2. On authentication, guest user's story is migrated to the new user's account. Requires nullable `userId` on `Story`, a guest token field, and moving `/story/new` outside the auth guard. |
 | **Phase 7 — Showcase stories** | Incorporate showcase stories for every genre to augment new user retention. |

@@ -61,6 +61,7 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
 - All mutations go through Server Actions in `src/lib/actions/story.ts`
 - Business rules enforced server-side:
   - Only 1 active story per user at a time
+  - 20-hour cooldown after completing **or** abandoning a story before a new one can be started
   - Feedback (1–5 stars + text) required before unlocking next chapter
   - 20-hour cooldown between feedback submission and next chapter unlock
   - Story auto-completes after Chapter 5 feedback is submitted
@@ -85,6 +86,8 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 `<ChapterList>` must be a client component because it runs a live countdown (`useCountdown`) for the cooldown state. It derives chapter states from the `story` prop — no extra fetch needed.
 
 `<AbandonConfirm>` (the confirmation panel UI) and `<AbandonStoryButton>` (the full button + confirm flow) are both exported from `src/components/story/AbandonStoryButton.tsx`. `ChapterPageClient` imports `AbandonConfirm` from there to avoid duplication.
+
+`<KeywordList>` (`src/components/story/KeywordList.tsx`) is a shared component that renders story keyword badges truncated to a single row, with a `+N` overflow badge. Used by both `StoryCard` and `ActiveStoryCard`.
 
 ### Data Model (`src/lib/types.ts`)
 - `Story` contains an embedded `keywords: Keyword[]` array (snapshot at creation time)

@@ -3,7 +3,7 @@ import type { Genre, GenreInfo } from '@/lib/types';
 
 export const es: Translations = {
   locale: 'es' as 'en' | 'es',
-  app: { name: 'Cuenta un Cuento' },
+  app: { name: 'TramIA' },
 
   nav: {
     dashboard: 'Inicio',
@@ -47,9 +47,7 @@ export const es: Translations = {
     },
     currentStory: 'Historia actual',
     activeBadge: 'Activa',
-    noActiveStory: 'Sin historia activa',
     nextAdventure: '¿Listo para tu próxima aventura?',
-    startNew: 'Comenzar una nueva historia',
     recentCompleted: 'Completada recientemente',
     overview: 'Resumen',
     status: {
@@ -87,10 +85,10 @@ export const es: Translations = {
     hasActiveStory: 'Ya tienes una historia activa',
     hasActiveStorySubtext:
       'Termina o abandona tu historia actual antes de comenzar una nueva. Solo puedes tener una historia activa a la vez.',
-    backToDashboard: 'Volver al Inicio',
-    recentlyAbandoned: 'Período de espera activo',
+    backToDashboard: 'Volver',
+    recentlyAbandoned: 'Espera un poco más',
     recentlyAbandonedSubtext: (time: string) =>
-      `Abandonaste una historia recientemente. Podrás comenzar una nueva en ${time}.`,
+      `Terminaste o abandonaste una historia recientemente. Podrás comenzar una nueva en ${time}.`,
   },
 
   library: {

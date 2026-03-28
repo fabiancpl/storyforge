@@ -96,15 +96,9 @@ export default async function DashboardPage() {
       {!activeStory && !isNewUser && (
         <Card className="bg-zinc-900/60 border-white/10 border-dashed">
           <CardContent className="pt-6 text-center py-10">
-            <div className="w-12 h-12 rounded-full bg-zinc-800 flex items-center justify-center mx-auto mb-3">
+                <h3 className="text-base font-medium text-white mb-3">{t.dashboard.nextAdventure}</h3>
+            <Link href="/story/new" className="w-12 h-12 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center mx-auto transition-colors">
               <Plus className="w-5 h-5 text-zinc-400" />
-            </div>
-            <h3 className="text-base font-medium text-white mb-1">{t.dashboard.noActiveStory}</h3>
-            <p className="text-zinc-400 text-sm mb-4">{t.dashboard.nextAdventure}</p>
-            <Link href="/story/new">
-              <Button className="bg-purple-600 hover:bg-purple-500 text-white">
-                {t.dashboard.startNew}
-              </Button>
             </Link>
           </CardContent>
         </Card>

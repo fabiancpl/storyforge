@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useLayoutEffect, useState, useCallback } from 'react';
 import { useCountdown } from '@/lib/hooks/useCountdown';
 import { Story } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
@@ -12,71 +11,7 @@ import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
 import { genreBadgeMap } from '@/lib/genre-styles';
 import { ChapterProgressBar } from '@/components/story/ChapterProgressBar';
-
-function KeywordList({ keywords }: { keywords: Story['keywords'] }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  // null = needs measuring (all items shown); number = first overflow index
-  const [overflowFrom, setOverflowFrom] = useState<number | null>(null);
-
-  const measure = useCallback(() => {
-    const items = itemRefs.current;
-    const first = items[0];
-    if (!first) return;
-    const baseTop = first.offsetTop;
-    let cutoff = keywords.length;
-    for (let i = 1; i < keywords.length; i++) {
-      const el = items[i];
-      if (el && el.offsetTop > baseTop) {
-        cutoff = i;
-        break;
-      }
-    }
-    setOverflowFrom(cutoff);
-  }, [keywords.length]);
-
-  // Reset when keywords change so all items are shown for measurement
-  useLayoutEffect(() => {
-    setOverflowFrom(null);
-  }, [keywords]);
-
-  // Measure after every render where overflowFrom is null
-  useLayoutEffect(() => {
-    if (overflowFrom === null) measure();
-  });
-
-  // Re-measure on container resize
-  useLayoutEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    const ro = new ResizeObserver(() => setOverflowFrom(null));
-    ro.observe(container);
-    return () => ro.disconnect();
-  }, []);
-
-  const visibleCount = overflowFrom ?? keywords.length;
-  const overflow = keywords.length - visibleCount;
-
-  return (
-    <div ref={containerRef} className="flex flex-wrap gap-1">
-      {keywords.map((kw, i) => (
-        <span
-          key={kw.id}
-          ref={(el) => { itemRefs.current[i] = el; }}
-          className={clsx(
-            'text-xs px-2 py-0.5 bg-zinc-800/80 text-zinc-400 rounded-full border border-zinc-700/50',
-            i >= visibleCount && 'hidden'
-          )}
-        >
-          {kw.label}
-        </span>
-      ))}
-      {overflow > 0 && (
-        <span className="text-xs px-2 py-0.5 bg-zinc-800/80 text-zinc-400 rounded-full border border-zinc-700/50">+{overflow}</span>
-      )}
-    </div>
-  );
-}
+import { KeywordList } from '@/components/story/KeywordList';
 
 interface StoryCardProps {
   story: Story;

@@ -51,9 +51,9 @@ export function SettingsClient({ initialName, initialPhone }: SettingsClientProp
     if ('error' in result) {
       if (result.error === 'invalid_phone') {
         setPhoneError(t.settings.invalidPhone);
-      } else if (result.error === 'Name cannot be empty') {
+      } else if (result.error === 'name_empty') {
         setNameError(t.settings.nameEmpty);
-      } else if (result.error === 'Name must be under 100 characters') {
+      } else if (result.error === 'name_too_long') {
         setNameError(t.settings.nameTooLong);
       }
       return;
@@ -123,7 +123,7 @@ export function SettingsClient({ initialName, initialPhone }: SettingsClientProp
           {saving ? t.settings.saving : t.settings.save}
         </Button>
         {saved && (
-          <span className="flex items-center gap-1.5 text-sm text-green-400">
+          <span className="flex items-center gap-1.5 text-sm text-purple-400">
             <Check className="w-4 h-4" />
             {t.settings.saved}
           </span>

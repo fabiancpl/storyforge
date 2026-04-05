@@ -22,8 +22,8 @@ export async function updateUserProfile(data: {
 
   if (data.name !== undefined) {
     const trimmed = data.name.trim();
-    if (trimmed.length === 0) return { error: 'Name cannot be empty' };
-    if (trimmed.length > 100) return { error: 'Name must be under 100 characters' };
+    if (trimmed.length === 0) return { error: 'name_empty' };
+    if (trimmed.length > 30) return { error: 'name_too_long' };
     update.name = trimmed;
   }
 

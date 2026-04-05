@@ -257,6 +257,8 @@ export const en = {
     hint: 'Include country code, e.g. +1 555 123 4567',
     enable: 'Enable notifications',
     later: 'Maybe later',
+    saving: 'Saving…',
+    saved: 'Changes saved!',
     invalidPhone: 'Enter a valid phone number with country code (e.g. +1 555 123 4567)',
   },
 

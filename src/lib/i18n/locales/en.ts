@@ -9,6 +9,7 @@ export const en = {
     library: 'Library',
     newStory: 'New Story',
     newShort: 'New',
+    settings: 'Settings',
     signOut: 'Sign out',
   },
 
@@ -241,6 +242,41 @@ export const en = {
     viewStory: 'View Story',
     read: 'Read',
     availableNow: 'Available now',
+  },
+
+  whatsapp: {
+    nextChapterReady: (title: string, num: number) =>
+      `📖 *${title}*\n\nChapter ${num} is ready to read!`,
+    newStoryReady: `✨ Your cooldown is over — you can start a new story!`,
+  },
+
+  phoneModal: {
+    title: 'Get notified on WhatsApp',
+    description: "We'll send you a message when your next chapter is ready to read.",
+    phonePlaceholder: '+1 555 123 4567',
+    hint: 'Include country code, e.g. +1 555 123 4567',
+    enable: 'Enable notifications',
+    later: 'Maybe later',
+    invalidPhone: 'Enter a valid phone number with country code (e.g. +1 555 123 4567)',
+  },
+
+  settings: {
+    title: 'Settings',
+    profile: 'Profile',
+    namLabel: 'Display name',
+    nameNote: 'May be reset when signing in with Google.',
+    namePlaceholder: 'Your name',
+    notifications: 'Notifications',
+    phoneLabel: 'WhatsApp number',
+    phoneNote: 'Include country code, e.g. +1 555 123 4567',
+    phonePlaceholder: '+1 555 123 4567',
+    phoneEmpty: 'Not set — add a number to receive chapter notifications.',
+    save: 'Save changes',
+    saving: 'Saving…',
+    saved: 'Changes saved!',
+    invalidPhone: 'Enter a valid phone number with country code (e.g. +1 555 123 4567)',
+    nameEmpty: 'Name cannot be empty',
+    nameTooLong: 'Name must be under 100 characters',
   },
 
   // Labels used inside the LLM prompt (these are sent to the model, so they

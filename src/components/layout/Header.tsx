@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -9,11 +10,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { LogOut, BookOpen } from 'lucide-react';
+import { LogOut, BookOpen, Settings } from 'lucide-react';
 import { t } from '@/lib/i18n';
 
 export function Header() {
   const { data: session } = useSession();
+  const router = useRouter();
   const user = session?.user;
 
   if (!user) return null;
@@ -46,6 +48,14 @@ export function Header() {
               <p className="text-sm font-medium">{user.name}</p>
               <p className="text-xs text-zinc-400">{user.email}</p>
             </div>
+            <DropdownMenuSeparator className="bg-white/10" />
+            <DropdownMenuItem
+              onClick={() => router.push('/settings')}
+              className="cursor-pointer"
+            >
+              <Settings className="w-4 h-4 mr-2" />
+              {t.nav.settings}
+            </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-white/10" />
             <DropdownMenuItem
               onClick={() => signOut({ callbackUrl: '/' })}

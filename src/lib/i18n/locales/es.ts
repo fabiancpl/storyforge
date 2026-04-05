@@ -10,6 +10,7 @@ export const es: Translations = {
     library: 'Mis Historias',
     newStory: 'Nueva Historia',
     newShort: 'Nueva',
+    settings: 'Configuración',
     signOut: 'Cerrar sesión',
   },
 
@@ -243,6 +244,41 @@ export const es: Translations = {
     viewStory: 'Resumen',
     read: 'Leer',
     availableNow: 'Disponible ahora',
+  },
+
+  whatsapp: {
+    nextChapterReady: (title: string, num: number) =>
+      `📖 *${title}*\n\n¡Tu espera terminó! Ya puedes leer el capítulo ${num}.`,
+    newStoryReady: `✨ ¡Tu espera terminó! Ya puedes comenzar una nueva historia.`,
+  },
+
+  phoneModal: {
+    title: 'Recibe notificaciones por WhatsApp',
+    description: 'Te enviaremos un mensaje cuando tu próximo capítulo esté listo.',
+    phonePlaceholder: '+52 55 1234 5678',
+    hint: 'Incluye el código de país, ej. +52 55 1234 5678',
+    enable: 'Activar notificaciones',
+    later: 'Quizás luego',
+    invalidPhone: 'Ingresa un número válido con código de país (ej. +52 55 1234 5678)',
+  },
+
+  settings: {
+    title: 'Configuración',
+    profile: 'Perfil',
+    namLabel: 'Nombre',
+    nameNote: 'Puede restablecerse al iniciar sesión con Google.',
+    namePlaceholder: 'Tu nombre',
+    notifications: 'Notificaciones',
+    phoneLabel: 'Número de WhatsApp',
+    phoneNote: 'Incluye el código de país, ej. +52 55 1234 5678',
+    phonePlaceholder: '+52 55 1234 5678',
+    phoneEmpty: 'No configurado — agrega un número para recibir notificaciones.',
+    save: 'Guardar cambios',
+    saving: 'Guardando…',
+    saved: '¡Cambios guardados!',
+    invalidPhone: 'Ingresa un número válido con código de país (ej. +52 55 1234 5678)',
+    nameEmpty: 'El nombre no puede estar vacío',
+    nameTooLong: 'El nombre debe tener menos de 100 caracteres',
   },
 
   promptLabels: {

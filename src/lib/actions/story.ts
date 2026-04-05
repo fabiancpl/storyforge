@@ -96,6 +96,7 @@ export async function submitFeedback(
         status: isLastChapter ? 'completed' : 'active',
         completedAt: isLastChapter ? new Date() : undefined,
         nextChapterAvailableAt,
+        nextChapterNotifiedAt: null,
       },
     });
   });
@@ -168,7 +169,7 @@ export async function abandonStory(
 
   await prisma.story.update({
     where: { id: storyId },
-    data: { status: 'abandoned', abandonedAt: new Date() },
+    data: { status: 'abandoned', abandonedAt: new Date(), nextChapterNotifiedAt: null },
   });
 
   revalidatePath(`/story/${storyId}`);

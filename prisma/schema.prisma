@@ -19,6 +19,7 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  phone     String?
   accounts Account[]
   sessions Session[]
   stories  Story[]
@@ -96,8 +97,9 @@ model Story {
   title                  String
   status                 StoryStatus @default(active)
   currentChapter         Int         @default(1)
-  nextChapterAvailableAt DateTime?
-  startedAt              DateTime    @default(now())
+  nextChapterAvailableAt  DateTime?
+  nextChapterNotifiedAt   DateTime?
+  startedAt               DateTime    @default(now())
   completedAt            DateTime?
   abandonedAt            DateTime?
 

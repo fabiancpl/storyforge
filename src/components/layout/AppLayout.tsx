@@ -6,8 +6,14 @@ import { Header } from './Header';
 import { LayoutDashboard, Library, Plus } from 'lucide-react';
 import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
+import { PhoneOptInModal } from '@/components/settings/PhoneOptInModal';
 
-export function AppLayout({ children }: { children: React.ReactNode }) {
+interface AppLayoutProps {
+  children: React.ReactNode;
+  hasPhone: boolean;
+}
+
+export function AppLayout({ children, hasPhone }: AppLayoutProps) {
   const pathname = usePathname();
 
   const navItems = [
@@ -63,6 +69,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {children}
           </div>
         </main>
+
+        <PhoneOptInModal hasPhone={hasPhone} />
       </div>
 
       {/* Mobile bottom nav */}

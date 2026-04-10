@@ -139,6 +139,60 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - Card pattern: `bg-zinc-900/60 border border-white/10 rounded-xl`
 - shadcn/ui v4 uses base-ui primitives — no `asChild` prop on `DropdownMenuTrigger`; `Select` `onValueChange` accepts `string | null`
 
+## Deployment (Vercel)
+
+### Environment files
+- `.env` — production values, **gitignored**, used as source of truth for Vercel env vars
+- `.env.local` — local dev overrides (e.g. `CHAPTER_COOLDOWN_MS=120000`, `DEBUG_PROMPTS=1`), also gitignored
+- Vercel never reads these files — vars must be set in the Vercel dashboard or via CLI
+
+### Setting env vars via CLI
+```bash
+# Remove a var
+vercel env rm VAR_NAME production --yes
+
+# Add a var
+echo "value" | vercel env add VAR_NAME production
+
+# Bulk-add all non-empty vars from .env
+while IFS= read -r line; do
+  [[ "$line" =~ ^#.*$ || -z "$line" ]] && continue
+  key="${line%%=*}"; value="${line#*=}"
+  value="${value%\"}"; value="${value#\"}"
+  [ -z "$value" ] && continue
+  echo "$value" | vercel env add "$key" production
+done < .env
+```
+
+### Required env vars in Vercel (sourced from `.env`)
+All vars from `.env` except the two that need the live deployment URL set manually:
+```bash
+echo "https://your-app.vercel.app" | vercel env add AUTH_URL production
+echo "https://your-app.vercel.app" | vercel env add NEXT_PUBLIC_APP_URL production
+```
+
+### Do NOT set in Vercel
+- `DEBUG_PROMPTS` — tries to write files to `process.cwd()/debug/`, which is read-only on Vercel
+- `CHAPTER_COOLDOWN_MS` — local test shortcut (120s); omit to use the real 20h default in production
+
+### Build command
+Override the default in Vercel → Settings → General → Build Command:
+```
+npx prisma generate && npm run build
+```
+`prisma generate` must run before `next build`. It does not connect to the DB — `DATABASE_URL_DIRECT` is optional at build time (see `prisma.config.ts`).
+
+### Google OAuth
+Add the Vercel deployment URL to the OAuth client in Google Cloud Console:
+- Authorized JavaScript origins: `https://your-app.vercel.app`
+- Authorized redirect URIs: `https://your-app.vercel.app/api/auth/callback/google`
+
+### `NEXT_PUBLIC_APP_LOCALE` and i18n on Vercel
+`NEXT_PUBLIC_*` vars are inlined at **build time** by Next.js — changing them in the Vercel dashboard requires a **redeploy** to take effect (not just a restart).
+
+### Technical debt — multiple environments
+Currently there is a single Supabase branch (default) shared between local dev and production. There is no preview/staging DB. Proper multi-environment support (separate Supabase branches per Vercel environment, preview deployments with isolated DBs) has not been set up and should be treated as outstanding technical debt.
+
 ## Internationalization (i18n)
 
 Language is controlled by the `NEXT_PUBLIC_APP_LOCALE` env var (`en` or `es`). Rebuild required after changing.

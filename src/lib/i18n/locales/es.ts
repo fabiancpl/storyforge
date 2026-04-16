@@ -5,6 +5,11 @@ export const es: Translations = {
   locale: 'es' as 'en' | 'es',
   app: { name: 'TramIA' },
 
+  metadata: {
+    title: 'TramIA — Un capítulo al día',
+    description: 'Una app de historias interactivas generadas por IA, con un capítulo nuevo cada día.',
+  },
+
   nav: {
     dashboard: 'Inicio',
     library: 'Mis Historias',

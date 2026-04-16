@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Nunito_Sans, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/providers';
+import { t, locale } from '@/lib/i18n';
 
 // Nunito Sans — closest freely available match to FreeSans (humanist sans-serif).
 // Used for both headings (800 weight) and body text (400/600 weight).
@@ -18,8 +19,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Storyforge — One chapter a day',
-  description: 'An AI-powered choose-your-adventure story app with daily chapters.',
+  title: t.metadata.title,
+  description: t.metadata.description,
 };
 
 export default function RootLayout({
@@ -28,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${nunitoSans.variable} ${geistMono.variable}`}>
+    <html lang={locale} className={`dark ${nunitoSans.variable} ${geistMono.variable}`}>
       <body className="antialiased bg-zinc-950">
         <Providers>{children}</Providers>
       </body>

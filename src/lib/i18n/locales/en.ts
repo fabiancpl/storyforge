@@ -4,6 +4,11 @@ export const en = {
   locale: 'en' as 'en' | 'es',
   app: { name: 'Storyforge' },
 
+  metadata: {
+    title: 'Storyforge — One chapter a day',
+    description: 'An AI-powered choose-your-adventure story app with daily chapters.',
+  },
+
   nav: {
     dashboard: 'Dashboard',
     library: 'Library',

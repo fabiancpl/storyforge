@@ -156,6 +156,15 @@ export function ChapterPageClient({ story, chapter }: Props) {
     }
   };
 
+  // After auto-generate: router.refresh() repopulates the chapter prop without
+  // unmounting this component, so streamPhase stays 'saving'. Transition to
+  // 'idle' once the refreshed chapter prop arrives.
+  useEffect(() => {
+    if (chapter && streamPhase === 'saving') {
+      setStreamPhase('idle');
+    }
+  }, [chapter, streamPhase]);
+
   const autoGenerateStarted = useRef(false);
   useEffect(() => {
     if (!chapter && !autoGenerateStarted.current) {

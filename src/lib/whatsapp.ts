@@ -1,19 +1,12 @@
-import twilio from 'twilio';
-import { t } from '@/lib/i18n';
+import * as twilio from '@/lib/whatsapp-providers/twilio';
+import * as greenApi from '@/lib/whatsapp-providers/green-api';
 
-const accountSid = process.env.TWILIO_ACCOUNT_SID;
-const authToken = process.env.TWILIO_AUTH_TOKEN;
-const from = process.env.TWILIO_WHATSAPP_FROM; // e.g. "whatsapp:+14155238886"
+// Set WHATSAPP_PROVIDER=green-api to use Green API; defaults to twilio
+const provider = process.env.WHATSAPP_PROVIDER ?? 'twilio';
 
-function getClient() {
-  if (!accountSid || !authToken) {
-    throw new Error('TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN must be set');
-  }
-  return twilio(accountSid, authToken);
-}
-
-function toWhatsApp(phone: string): string {
-  return phone.startsWith('whatsapp:') ? phone : `whatsapp:${phone}`;
+function getProvider() {
+  if (provider === 'green-api') return greenApi;
+  return twilio;
 }
 
 export async function sendNextChapterReady(
@@ -22,28 +15,9 @@ export async function sendNextChapterReady(
   chapterNumber: number,
   storyUrl: string,
 ): Promise<void> {
-  if (!from) throw new Error('TWILIO_WHATSAPP_FROM must be set');
-
-  const message = t.whatsapp.nextChapterReady(storyTitle, chapterNumber) + `\n\n${storyUrl}`;
-
-  await getClient().messages.create({
-    from: toWhatsApp(from),
-    to: toWhatsApp(phone),
-    body: message,
-  });
+  await getProvider().sendNextChapterReady(phone, storyTitle, chapterNumber, storyUrl);
 }
 
-export async function sendNewStoryReady(
-  phone: string,
-  appUrl: string,
-): Promise<void> {
-  if (!from) throw new Error('TWILIO_WHATSAPP_FROM must be set');
-
-  const message = t.whatsapp.newStoryReady + `\n\n${appUrl}/story/new`;
-
-  await getClient().messages.create({
-    from: toWhatsApp(from),
-    to: toWhatsApp(phone),
-    body: message,
-  });
+export async function sendNewStoryReady(phone: string, appUrl: string): Promise<void> {
+  await getProvider().sendNewStoryReady(phone, appUrl);
 }

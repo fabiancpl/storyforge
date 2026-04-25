@@ -112,8 +112,9 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - **Multi-turn generation**: chapter generation uses the Claude API's multi-turn message format. Chapter 1 uses a single user message. Chapters 2–5 reconstruct the full conversation history — alternating user requests and assistant chapter responses, with reader feedback woven into each user turn — so the model has full context when writing subsequent chapters.
 
 ### WhatsApp Notifications (Phase 5)
-- **Twilio SDK** (`twilio` npm package) — wraps the WhatsApp Business API
-- **Sender utility**: `src/lib/whatsapp.ts` — `sendNextChapterReady(phone, title, num, url)` and `sendNewStoryReady(phone, appUrl)`. Message text comes from `t.whatsapp` locale strings
+- **Provider abstraction**: `src/lib/whatsapp.ts` — thin router; delegates to the active provider based on `WHATSAPP_PROVIDER` env var (`twilio` | `green-api`, default: `twilio`)
+- **Provider implementations**: `src/lib/whatsapp-providers/twilio.ts` and `src/lib/whatsapp-providers/green-api.ts`
+- **Public API**: `sendNextChapterReady(phone, title, num, url)` and `sendNewStoryReady(phone, appUrl)` — identical signatures regardless of provider. Message text comes from `t.whatsapp` locale strings
 - **Cron endpoint**: `GET /api/cron/notify` — protected by `Authorization: Bearer <CRON_SECRET>` header. Runs two passes:
   1. Active stories where `nextChapterAvailableAt <= now` and `nextChapterNotifiedAt IS NULL` → chapter notification
   2. Most recent completed/abandoned story per user where cooldown has expired and `nextChapterNotifiedAt IS NULL` and user has no active story → new story notification
@@ -121,7 +122,11 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - **Opt-in modal**: `src/components/settings/PhoneOptInModal.tsx` — shown once per browser session (via `sessionStorage`) when user has no phone set. Rendered in `AppLayout`, which receives `hasPhone` from the server layout
 - **Settings page**: `src/app/(app)/settings/page.tsx` → `<SettingsClient>` — lets users update display name and WhatsApp number
 - **Server action**: `src/lib/actions/user.ts` — `updateUserProfile({ name?, phone? })`, normalises phone to E.164
-- **Env vars**: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `NEXT_PUBLIC_APP_URL`, `CRON_SECRET`
+- **Env vars**:
+  - `WHATSAPP_PROVIDER` — `twilio` (default) or `green-api`
+  - Twilio: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`
+  - Green API: `GREEN_API_INSTANCE_ID`, `GREEN_API_TOKEN` (get credentials at app.green-api.com — scan QR to link your WhatsApp number; chatId format: `{digits}@c.us`)
+  - Shared: `NEXT_PUBLIC_APP_URL`, `CRON_SECRET`
 - **Local testing**: trigger manually with `curl -H "Authorization: Bearer <CRON_SECRET>" http://localhost:3000/api/cron/notify`
 
 ### Static Content (i18n locale files)

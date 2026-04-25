@@ -165,15 +165,8 @@ while IFS= read -r line; do
   key="${line%%=*}"; value="${line#*=}"
   value="${value%\"}"; value="${value#\"}"
   [ -z "$value" ] && continue
-  echo "$value" | vercel env add "$key" production
+  printf '%s' "$value" | vercel env add "$key" production
 done < .env
-```
-
-### Required env vars in Vercel (sourced from `.env`)
-All vars from `.env` except the two that need the live deployment URL set manually:
-```bash
-echo "https://your-app.vercel.app" | vercel env add AUTH_URL production
-echo "https://your-app.vercel.app" | vercel env add NEXT_PUBLIC_APP_URL production
 ```
 
 ### Do NOT set in Vercel

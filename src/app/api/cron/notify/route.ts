@@ -61,48 +61,51 @@ export async function GET(req: NextRequest) {
   }
 
   // ── 2. New-story notifications ────────────────────────────────────────────
-  // For each user: find their single most recent completed/abandoned story,
-  // check that its cooldown has expired and it hasn't been notified yet,
-  // and that the user has no active story.
-  const newStoryCandidates = await prisma.story.findMany({
+  // Find users who have no active story, have a phone, and have at least one
+  // un-notified completed/abandoned story whose cooldown has expired.
+  const eligibleUsers = await prisma.user.findMany({
     where: {
-      nextChapterNotifiedAt: null,
-      OR: [
-        { status: 'completed', completedAt: { lte: cooldownCutoff } },
-        { status: 'abandoned', abandonedAt: { lte: cooldownCutoff } },
-      ],
-      user: {
-        phone: { not: null },
-        stories: { none: { status: 'active' } },
+      phone: { not: null },
+      stories: {
+        none: { status: 'active' },
+        some: {
+          nextChapterNotifiedAt: null,
+          OR: [
+            { status: 'completed', completedAt: { lte: cooldownCutoff } },
+            { status: 'abandoned', abandonedAt: { lte: cooldownCutoff } },
+          ],
+        },
       },
     },
-    select: {
-      id: true,
-      completedAt: true,
-      abandonedAt: true,
-      user: { select: { id: true, phone: true } },
-    },
-    orderBy: { startedAt: 'desc' },
+    select: { id: true, phone: true },
   });
 
-  // Keep only the most recent story per user.
-  const latestPerUser = new Map<string, typeof newStoryCandidates[number]>();
-  for (const story of newStoryCandidates) {
-    if (!latestPerUser.has(story.user.id)) {
-      latestPerUser.set(story.user.id, story);
-    }
-  }
+  for (const user of eligibleUsers) {
+    // Only notify if their MOST RECENT completed/abandoned story hasn't been
+    // notified yet and its cooldown has expired. Older un-notified stories are
+    // intentionally ignored — they would trigger the same generic message.
+    const mostRecent = await prisma.story.findFirst({
+      where: {
+        userId: user.id,
+        OR: [{ status: 'completed' }, { status: 'abandoned' }],
+      },
+      orderBy: { startedAt: 'desc' },
+      select: { id: true, completedAt: true, abandonedAt: true, nextChapterNotifiedAt: true },
+    });
 
-  for (const story of latestPerUser.values()) {
+    if (!mostRecent || mostRecent.nextChapterNotifiedAt !== null) continue;
+    const endedAt = mostRecent.completedAt ?? mostRecent.abandonedAt;
+    if (!endedAt || endedAt > cooldownCutoff) continue;
+
     try {
-      await sendNewStoryReady(story.user.phone!, appUrl);
+      await sendNewStoryReady(user.phone!, appUrl);
       await prisma.story.update({
-        where: { id: story.id },
+        where: { id: mostRecent.id },
         data: { nextChapterNotifiedAt: now },
       });
       newStoriesSent++;
     } catch (err) {
-      errors.push(`new-story:${story.id}: ${String(err)}`);
+      errors.push(`new-story:${mostRecent.id}: ${String(err)}`);
     }
   }
 

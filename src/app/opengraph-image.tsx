@@ -42,11 +42,8 @@ export default function OgImage() {
             gap: 12,
           }}
         >
-          <span style={{ fontSize: 72, fontWeight: 800, color: '#fafafa', letterSpacing: '-2px' }}>
-            Storyforge
-          </span>
-          <span style={{ fontSize: 28, color: '#a1a1aa' }}>
-            {t.metadata.description}
+          <span style={{ fontSize: 80, fontWeight: 800, color: '#fafafa' }}>
+            {t.metadata.title}
           </span>
         </div>
       </div>

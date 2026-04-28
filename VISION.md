@@ -44,7 +44,7 @@ Three genres are supported, each with a curated list of 10 keywords. Users selec
 
 ### Reading & Progressing
 - A user can read their current chapter at any time.
-- The next chapter is unlocked only after: (a) feedback has been submitted on the current chapter, and (b) at least 20 hours have elapsed since the current chapter was first unlocked.
+- The next chapter is unlocked only after: (a) feedback has been submitted on the current chapter, and (b) at least 24 hours have elapsed since that feedback was submitted.
 - A story has a maximum of 5 chapters.
 
 ### Feedback
@@ -69,7 +69,7 @@ Three genres are supported, each with a curated list of 10 keywords. Users selec
 - All story and feedback data is scoped to the authenticated user.
 
 ### Chapter Pacing
-- "Next day" is enforced as a 20-hour minimum cooldown from when the current chapter was first rendered to the user — avoiding strict midnight or timezone dependency.
+- "Next day" is enforced as a 24-hour cooldown from when feedback was submitted on the current chapter — avoiding strict midnight or timezone dependency.
 - Chapter unlock timestamps are enforced server-side.
 
 ### Story Generation
@@ -79,7 +79,7 @@ Three genres are supported, each with a curated list of 10 keywords. Users selec
 - A server-side lock prevents duplicate generation for the same chapter.
 
 ### Languages
-- English and Spanish.
+- Spanish and English (untested).
 
 ### UI
 - Dark-themed, mobile-first, responsive layout.

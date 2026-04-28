@@ -61,9 +61,9 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
 - All mutations go through Server Actions in `src/lib/actions/story.ts`
 - Business rules enforced server-side:
   - Only 1 active story per user at a time
-  - 20-hour cooldown after completing **or** abandoning a story before a new one can be started
+  - 24-hour cooldown after completing **or** abandoning a story before a new one can be started
   - Feedback (1–5 stars + text) required before unlocking next chapter
-  - 20-hour cooldown between feedback submission and next chapter unlock
+  - 24-hour cooldown between feedback submission and next chapter unlock
   - Story auto-completes after Chapter 5 feedback is submitted
 
 ### Routing
@@ -94,7 +94,7 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - `Story` contains an embedded `keywords: Keyword[]` array (snapshot at creation time)
 - `Chapter.number` is 1–5
 - `Feedback.toneHint` is optional; injected into next chapter generation prompt
-- `Story.nextChapterAvailableAt` is `null` until feedback submitted; then `now + 20h`; reset to `null` again after the next chapter is unlocked
+- `Story.nextChapterAvailableAt` is `null` until feedback submitted; then `now + 24h`; reset to `null` again after the next chapter is unlocked
 - `Story.nextChapterNotifiedAt` tracks whether a WhatsApp notification has been sent for the current pending event (chapter cooldown or post-story cooldown). Reset to `null` on every feedback submission and on abandon, so the cron always has a clean slate for the new cooldown period
 - `User.phone` — optional E.164 WhatsApp number (e.g. `+15551234567`), set via opt-in modal or `/settings`
 - Genre stored as `sci_fi` enum in DB (hyphens not allowed in Postgres enums) — mapped at app boundary via `src/lib/db-helpers.ts`
@@ -171,7 +171,7 @@ done < .env
 
 ### Do NOT set in Vercel
 - `DEBUG_PROMPTS` — tries to write files to `process.cwd()/debug/`, which is read-only on Vercel
-- `CHAPTER_COOLDOWN_MS` — local test shortcut (120s); omit to use the real 20h default in production
+- `CHAPTER_COOLDOWN_MS` — local test shortcut (120s); omit to use the real 24h default in production
 
 ### Build command
 Override the default in Vercel → Settings → General → Build Command:

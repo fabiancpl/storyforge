@@ -3,6 +3,7 @@ import { Nunito_Sans, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/providers';
 import { t, locale } from '@/lib/i18n';
+import { Analytics } from '@vercel/analytics/next';
 
 // Nunito Sans — closest freely available match to FreeSans (humanist sans-serif).
 // Used for both headings (800 weight) and body text (400/600 weight).
@@ -33,6 +34,7 @@ export default function RootLayout({
     <html lang={locale} className={`dark ${nunitoSans.variable} ${geistMono.variable}`}>
       <body className="antialiased bg-zinc-950">
         <Providers>{children}</Providers>
+        <Analytics />
       </body>
     </html>
   );

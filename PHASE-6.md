@@ -22,7 +22,7 @@ The existing `@@index([userId, status])` still works with nullable values in Pos
 
 ---
 
-## Routing Restructure
+## ✅ Routing Restructure
 
 Currently all story routes live under `/(app)/`, which has a hard auth redirect in its layout. `/story/new` must move outside the auth guard — but Chapter 1 reading also needs to work without auth, so the entire story route subtree moves.
 
@@ -53,14 +53,14 @@ Access control for `[storyId]` routes: enforced in the page component (see Page 
 
 ---
 
-## Generate API — `src/app/api/generate/route.ts`
+## ✅ Generate API — `src/app/api/generate/route.ts`
 
 - `type: 'first'` — **remove auth requirement**. This endpoint only streams LLM text; no DB write happens here. The call to `createFirstChapterStream(genre, keywords, session.user.id)` must change to `createFirstChapterStream(genre, keywords, session?.user?.id ?? null)` — userId is only used for debug logging and accepts null. The `createFirstChapterStream` signature in `src/lib/claude.ts` must also be updated to accept `string | null`.
 - `type: 'next'` — **keep auth requirement**. Guests cannot generate Chapter 2+.
 
 ---
 
-## Server Actions — `src/lib/actions/story.ts`
+## ✅ Server Actions — `src/lib/actions/story.ts`
 
 **`startStory()`** — major change:
 - Read session; `userId = session?.user?.id ?? null`
@@ -74,7 +74,7 @@ Access control for `[storyId]` routes: enforced in the page component (see Page 
 
 ---
 
-## Queries — `src/lib/queries/stories.ts`
+## ✅ Queries — `src/lib/queries/stories.ts`
 
 **`getStoryById(storyId, userId, guestToken?)`**:
 - If `userId`: `where: { id: storyId, userId }`
@@ -89,7 +89,7 @@ Calling page components pass the `guestToken` from the cookie when the session h
 
 ---
 
-## Guest Story Migration — new `src/app/api/auth/migrate/route.ts`
+## ✅ Guest Story Migration — new `src/app/api/auth/migrate/route.ts`
 
 A `GET` route handler (needs to set/delete cookies and redirect — cannot be a server component):
 
@@ -106,6 +106,12 @@ GET /api/auth/migrate
 4. If no cookie found → redirect to `/dashboard`
 
 This handler is used as the `callbackUrl` whenever a guest initiates sign-in.
+
+**Implementation notes (deviations from original plan):**
+- Cookie is read from `request.cookies` (the `NextRequest` param), not from `cookies()` in `next/headers` — the latter does not reliably attach mutations to a concurrent `NextResponse.redirect()`.
+- Cookie deletion uses `response.cookies.delete()` on the `NextResponse` object for the same reason.
+- Redirect URLs are built from the `Host` request header (with `x-forwarded-proto` for HTTPS), not from `request.url` — the dev server binds to `0.0.0.0` so `request.url` would produce `http://0.0.0.0:3000/…` in the browser.
+- Skip-migration case redirects to `/dashboard?notice=story_kept` and renders a self-dismissing toast (`MigrationNotice` client component) so the user understands why their guest story was not imported.
 
 ---
 

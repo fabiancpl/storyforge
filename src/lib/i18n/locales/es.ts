@@ -55,6 +55,7 @@ export const es: Translations = {
     activeBadge: 'Activa',
     nextAdventure: '¿Listo para tu próxima aventura?',
     recentCompleted: 'Completada recientemente',
+    migrationSkipped: 'Ya tienes historias — tu historia de invitado no fue importada.',
     overview: 'Resumen',
     status: {
       feedbackRequired: 'Tu opinión es importante',

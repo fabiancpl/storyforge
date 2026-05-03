@@ -213,6 +213,9 @@ Currently there is a single Supabase branch (default). Despite there is a local 
 ### Technical debt — concurrent chapter generation from multiple devices
 Two devices can simultaneously pass the pre-flight checks in `POST /api/generate` (both read the same `nextChapterAvailableAt` before either clears it) and both fire a full Claude streaming request. The DB `@@unique([storyId, number])` constraint on `Chapter` plus the `P2002` catch in `unlockNextChapter` prevent a duplicate row, but one LLM generation is wasted entirely. Fix: clear `nextChapterAvailableAt` (or set a `generating` flag) atomically before starting the stream, so the second device's pre-flight check fails immediately rather than at save time.
 
+### Technical debt — concurrent chapter generation from multiple devices
+Currently, a user is allowed to abandon a story from `/story/[story_id]` without providing feedback. This should not be allowed, same as from `/story/[storyId]/chapter/[num]`
+
 ## Internationalization (i18n)
 
 Language is controlled by the `NEXT_PUBLIC_APP_LOCALE` env var (`en` or `es`). Rebuild required after changing.

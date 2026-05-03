@@ -54,6 +54,7 @@ export const en = {
     activeBadge: 'Active',
     nextAdventure: 'Ready for your next adventure?',
     recentCompleted: 'Recently completed',
+    migrationSkipped: 'You already have stories — your guest story was not imported.',
     overview: 'Overview',
     status: {
       feedbackRequired: 'Feedback required',

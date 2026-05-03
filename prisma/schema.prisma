@@ -92,7 +92,8 @@ enum StoryStatus {
 
 model Story {
   id                     String      @id @default(cuid())
-  userId                 String
+  userId                 String?
+  guestToken             String?     @unique
   genre                  Genre
   title                  String
   status                 StoryStatus @default(active)
@@ -103,7 +104,7 @@ model Story {
   completedAt            DateTime?
   abandonedAt            DateTime?
 
-  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
   keywords StoryKeyword[]
   chapters Chapter[]
 

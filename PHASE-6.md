@@ -4,7 +4,7 @@ Guest users can create a story and read Chapter 1 without an account. Chapter 2 
 
 ---
 
-## Database — `prisma/schema.prisma`
+## ✅ Database — `prisma/schema.prisma`
 
 Two field changes on `Story`:
 
@@ -15,7 +15,7 @@ The existing `@@index([userId, status])` still works with nullable values in Pos
 
 ---
 
-## TypeScript Types — `src/lib/types.ts`
+## ✅ TypeScript Types — `src/lib/types.ts`
 
 - `Story.userId: string | null`
 - Add `Story.guestToken?: string`

@@ -44,6 +44,7 @@ export async function GET(req: NextRequest) {
   });
 
   for (const story of chapterCandidates) {
+    if (!story.user) continue;
     const phone = story.user.phone!;
     const nextChapter = story.currentChapter + 1;
     const storyUrl = `${appUrl}/story/${story.id}`;

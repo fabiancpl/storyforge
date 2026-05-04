@@ -36,6 +36,8 @@ export default async function StoryOverviewPage({
 
   const genre = t.genres.find((g) => g.id === story.genre);
   const genreLabel = genre?.label;
+  const currentChapterHasFeedback =
+    story.chapters.find((c) => c.number === story.currentChapter)?.feedback != null;
   const ratedChapters = story.chapters.filter((c) => c.feedback);
   const avgRating =
     ratedChapters.length > 0
@@ -128,7 +130,7 @@ export default async function StoryOverviewPage({
       <div className="space-y-4">
         <h2 className="text-base font-semibold text-white">{t.storyOverview.chapters}</h2>
         <ChapterList story={story} />
-        {story.status === 'active' && story.userId !== null && (
+        {story.status === 'active' && story.userId !== null && currentChapterHasFeedback && (
           <AbandonStoryButton storyId={story.id} />
         )}
       </div>

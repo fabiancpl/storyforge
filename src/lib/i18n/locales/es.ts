@@ -36,6 +36,7 @@ export const es: Translations = {
       },
     },
     signIn: 'Iniciar sesión con Google',
+    tryNow: 'Probar ahora',
   },
 
   dashboard: {
@@ -55,11 +56,10 @@ export const es: Translations = {
     activeBadge: 'Activa',
     nextAdventure: '¿Listo para tu próxima aventura?',
     recentCompleted: 'Completada recientemente',
-    migrationSkipped: 'Ya tienes historias — tu historia de invitado no fue importada.',
+    migrationSkipped: 'No pudimos importar tu historia dado que no eres un usuario nuevo.',
     overview: 'Resumen',
     status: {
-      feedbackRequired: 'Tu opinión es importante',
-      feedbackSubtext: 'Envía tu opinión sobre el capítulo actual para desbloquear el siguiente.',
+      feedbackRequired: 'Envía tu opinión para continuar',
       read: 'Leer',
       storyComplete: '¡Historia completa!',
       storyCompleteSubtext:
@@ -159,6 +159,8 @@ export const es: Translations = {
       'darker': 'Tono más oscuro',
       'lighter': 'Tono más ligero',
     } as Record<string, string>,
+    guestSignInTitle: 'Regístrate para continuar tu historia',
+    guestSignInSubtext: 'Una vez registrado, cuéntanos qué tal te ha parecido y desbloquea el Capítulo 2.',
   },
 
   feedback: {
@@ -244,7 +246,7 @@ export const es: Translations = {
     feedbackRequiredDesc: 'Envía tu opinión para continuar',
     feedbackFinalDesc: 'Envía tu opinión final',
     onCooldown: 'En Espera',
-    nextChapterIn: (time: string) => `Próximo capítulo en ${time}`,
+    nextChapterIn: (time: string) => `Próximo capítulo disponible en ${time}`,
     ready: 'Lista',
     readyDesc: 'Próximo capítulo disponible',
     viewStory: 'Resumen',

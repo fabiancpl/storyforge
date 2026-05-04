@@ -33,9 +33,7 @@ export default async function NewStoryPage() {
       ? new Date(endedAt.getTime() + cooldownMs).toISOString()
       : null;
 
-    if (activeStory || cooldownUntil) redirect('/dashboard');
-
-    return <NewStoryWizard hasActiveStory={false} cooldownUntil={null} />;
+    return <NewStoryWizard hasActiveStory={activeStory !== null} cooldownUntil={cooldownUntil} />;
   }
 
   // No session — redirect returning guest to their story

@@ -35,6 +35,7 @@ export const en = {
       },
     },
     signIn: 'Sign in with Google',
+    tryNow: 'Try for free',
   },
 
   dashboard: {
@@ -57,8 +58,7 @@ export const en = {
     migrationSkipped: 'You already have stories — your guest story was not imported.',
     overview: 'Overview',
     status: {
-      feedbackRequired: 'Feedback required',
-      feedbackSubtext: 'Submit your thoughts on the current chapter to unlock the next one.',
+      feedbackRequired: 'Submit your feedback to continue',
       read: 'Read',
       storyComplete: 'Story complete!',
       storyCompleteSubtext: "You've finished all 5 chapters. Start a new story when you're ready.",
@@ -157,6 +157,8 @@ export const en = {
       darker: 'Darker tone',
       lighter: 'Lighter tone',
     } as Record<string, string>,
+    guestSignInTitle: 'Sign in to continue your story',
+    guestSignInSubtext: 'Create a free account to submit feedback and unlock Chapter 2.',
   },
 
   feedback: {

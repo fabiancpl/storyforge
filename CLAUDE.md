@@ -87,21 +87,25 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
 
 ### Routing
 ```
-/                              Login landing (redirects to /dashboard if logged in)
+/                              Landing page — "Try for free" CTA + Google sign-in
 /(app)/layout.tsx              Auth guard — server component, calls auth() + redirect('/')
 /dashboard                     Active story card, onboarding for new users, recent completed
-/story/new                     2-step wizard: genre selection → keyword selection (min 3 of 10)
+/(story)/layout.tsx            Header-only layout — AppLayout for auth users, minimal header + sign-in for guests
+/story/new                     2-step wizard: genre selection → keyword selection (min 3 of 10); open to guests
 /story/[storyId]               Story overview with chapter list and per-chapter ratings
-/story/[storyId]/chapter/[num] Chapter reader + inline feedback form
+/story/[storyId]/chapter/[num] Chapter reader + feedback form (guests see sign-in panel instead)
 /library                       All stories grouped by Active / Completed / Abandoned
 /settings                      User profile (name) and WhatsApp notification number
+/api/auth/migrate              GET — migrates guest story to authenticated user after sign-in
 ```
+
+Story routes live under `/(story)/` (not `/(app)/`) so they are accessible without auth. Access control is enforced per-page: `[storyId]` pages require either a valid session or a matching `guest_story_token` cookie; unauthenticated requests with neither redirect to `/`.
 
 ### Page Pattern
 Pages are **server wrappers** that fetch data and pass it to **client components** for interactivity:
-- `src/app/(app)/story/new/page.tsx` → `<NewStoryWizard>` (client)
-- `src/app/(app)/story/[storyId]/page.tsx` → `<ChapterList>` + `<AbandonStoryButton>` (both client)
-- `src/app/(app)/story/[storyId]/chapter/[num]/page.tsx` → `<ChapterPageClient>` (client)
+- `src/app/(story)/story/new/page.tsx` → `<NewStoryWizard>` (client)
+- `src/app/(story)/story/[storyId]/page.tsx` → `<ChapterList>` + `<AbandonStoryButton>` (both client)
+- `src/app/(story)/story/[storyId]/chapter/[num]/page.tsx` → `<ChapterPageClient>` (client)
 
 `<ChapterList>` must be a client component because it runs a live countdown (`useCountdown`) for the cooldown state. It derives chapter states from the `story` prop — no extra fetch needed.
 
@@ -110,6 +114,8 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 `<KeywordList>` (`src/components/story/KeywordList.tsx`) is a shared component that renders story keyword badges truncated to a single row, with a `+N` overflow badge. Used by both `StoryCard` and `ActiveStoryCard`.
 
 ### Data Model (`src/lib/types.ts`)
+- `Story.userId` is `string | null` — null for guest stories (no account)
+- `Story.guestToken` is an optional UUID stored as an httpOnly cookie (`guest_story_token`, 7-day maxAge); used to validate guest ownership before authentication
 - `Story` contains an embedded `keywords: Keyword[]` array (snapshot at creation time)
 - `Chapter.number` is 1–5
 - `Feedback.toneHint` is optional; injected into next chapter generation prompt
@@ -212,9 +218,6 @@ Currently there is a single Supabase branch (default). Despite there is a local 
 
 ### Technical debt — concurrent chapter generation from multiple devices
 Two devices can simultaneously pass the pre-flight checks in `POST /api/generate` (both read the same `nextChapterAvailableAt` before either clears it) and both fire a full Claude streaming request. The DB `@@unique([storyId, number])` constraint on `Chapter` plus the `P2002` catch in `unlockNextChapter` prevent a duplicate row, but one LLM generation is wasted entirely. Fix: clear `nextChapterAvailableAt` (or set a `generating` flag) atomically before starting the stream, so the second device's pre-flight check fails immediately rather than at save time.
-
-### Technical debt — concurrent chapter generation from multiple devices
-Currently, a user is allowed to abandon a story from `/story/[story_id]` without providing feedback. This should not be allowed, same as from `/story/[storyId]/chapter/[num]`
 
 ## Internationalization (i18n)
 

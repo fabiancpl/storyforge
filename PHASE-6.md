@@ -115,7 +115,7 @@ This handler is used as the `callbackUrl` whenever a guest initiates sign-in.
 
 ---
 
-## Page Components Pattern
+## ✅ Page Components Pattern
 
 Both `[storyId]/page.tsx` and `[storyId]/chapter/[num]/page.tsx` are server components that resolve ownership before rendering. The credential resolution block is identical for both:
 
@@ -138,40 +138,44 @@ Both follow with `if (!result) notFound();` — covers both "story doesn't exist
 
 ---
 
-## Story Overview — `/(story)/story/[storyId]/page.tsx`
+## ✅ Story Overview — `/(story)/story/[storyId]/page.tsx`
 
 In the story overview, when the story's `userId` is null (guest story):
 - Hide the `AbandonStoryButton` — `abandonStory()` requires auth and has no guest support
 
+**Additional fix applied:** `AbandonStoryButton` is also gated behind `currentChapterHasFeedback` for authenticated users, matching the chapter page behavior — the button only appears after the current chapter has feedback submitted.
+
 ---
 
-## Chapter Page — `/(story)/story/[storyId]/chapter/[num]/page.tsx`
+## ✅ Chapter Page — `/(story)/story/[storyId]/chapter/[num]/page.tsx`
 
 In `ChapterPageClient`, when the story's `userId` is null (guest story):
-- Hide the feedback form
-- Show a "Sign in to continue your story" panel containing a `GoogleSignInButton` (same style as landing), `callbackUrl='/api/auth/migrate'`
+- Hide the feedback form and all next-chapter CTAs
+- Show a "Sign in to continue your story" panel containing a `GoogleSignInButton`, `callbackUrl='/api/auth/migrate'`
 - After sign-in, the user lands on `/dashboard` and can navigate back to Chapter 1 to submit feedback
 
 ---
 
-## Landing Page — `src/app/page.tsx`
+## ✅ Landing Page — `src/app/page.tsx`
 
 Two changes:
 
-1. **"Probar ahora" CTA** — a secondary button above "Iniciar sesión con Google" that links to `/story/new`. No account required.
+1. **"Probar ahora" CTA** — a secondary outline button above "Iniciar sesión con Google" that links to `/story/new`. No account required.
 
 2. **`callbackUrl` change** — the sign-in button uses `callbackUrl='/api/auth/migrate'` instead of `'/dashboard'`. The migrate route is idempotent: it migrates a guest story when a cookie is present, and always redirects to `/dashboard`. This means all sign-in buttons everywhere (landing, chapter page, story header) use the same `callbackUrl` with no conditional logic needed.
 
 ---
 
-## `NewStoryWizard` — `src/components/story/NewStoryWizard.tsx`
+## ✅ `NewStoryWizard` — `src/components/story/NewStoryWizard.tsx`
 
 The wizard component itself (`NewStoryWizard.tsx`) needs **no changes** — it has no direct auth dependency. It receives `{ hasActiveStory, cooldownUntil }` props from the server page wrapper and calls `generateFirstChapter()` + `startStory()`, both of which work without auth after their respective changes. Guests are always passed `hasActiveStory=false, cooldownUntil=null`.
 
 The server page wrapper (`/(story)/story/new/page.tsx`) handles all detection:
-- Session present → run existing `getActiveStory` + cooldown checks; redirect to `/dashboard` if blocked
+- Session present → run existing `getActiveStory` + cooldown checks; pass `hasActiveStory` and `cooldownUntil` directly to the wizard (the wizard renders the blocked state — no redirect)
 - No session but `guest_story_token` cookie present → `getStoryByGuestToken(token)`; if found, redirect to `/story/[storyId]/chapter/1`
 - Neither → render the wizard with `hasActiveStory=false, cooldownUntil=null`
+
+**Deviation from original plan:** the plan said "redirect to `/dashboard` if blocked" for authenticated users. This was not implemented — the wizard already handles the blocked state with an inline message, and redirecting would silently drop the user with no explanation.
 
 ---
 

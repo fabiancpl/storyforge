@@ -20,13 +20,13 @@ function getModelParams(): ModelParams {
   };
 }
 
-function debugPrompt(system: string, messages: MessageParam[], params: ModelParams, userId: string): string | null {
+function debugPrompt(system: string, messages: MessageParam[], params: ModelParams, userId: string | null): string | null {
   if (!process.env.DEBUG_PROMPTS) return null;
   const dir = join(process.cwd(), 'debug', 'prompts');
   mkdirSync(dir, { recursive: true });
   const timestamp = new Date().toISOString();
   const filepath = join(dir, `${timestamp.replace(/[:.]/g, '-')}.json`);
-  const payload = { timestamp, user: userId, ...params, system, messages };
+  const payload = { timestamp, user: userId ?? 'guest', ...params, system, messages };
   writeFileSync(filepath, JSON.stringify(payload, null, 2), 'utf-8');
   return filepath;
 }
@@ -119,7 +119,7 @@ export type ChapterStream = {
 export function createFirstChapterStream(
   genre: Genre,
   keywords: Keyword[],
-  userId: string
+  userId: string | null
 ): ChapterStream {
   if (!process.env.ANTHROPIC_API_KEY) {
     throw new Error('ANTHROPIC_API_KEY is not set');

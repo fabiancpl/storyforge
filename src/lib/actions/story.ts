@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { toDbGenre } from '@/lib/db-helpers';
 import { Genre, Keyword } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
 import { Prisma } from '@prisma/client';
 
 export async function startStory(
@@ -15,39 +16,43 @@ export async function startStory(
   firstChapterContent: string
 ): Promise<{ storyId: string } | { error: string }> {
   const session = await auth();
-  if (!session) return { error: 'Not authenticated' };
-  const userId = session.user.id;
+  const userId = session?.user?.id ?? null;
 
-  const existing = await prisma.story.findFirst({
-    where: { userId, status: 'active' },
-    select: { id: true },
-  });
-  if (existing) return { error: 'You already have an active story' };
+  if (userId) {
+    const existing = await prisma.story.findFirst({
+      where: { userId, status: 'active' },
+      select: { id: true },
+    });
+    if (existing) return { error: 'You already have an active story' };
 
-  const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 20 * 60 * 60 * 1000);
-  const cutoff = new Date(Date.now() - cooldownMs);
-  const recentlyEnded = await prisma.story.findFirst({
-    where: {
-      userId,
-      OR: [
-        { status: 'abandoned', abandonedAt: { gte: cutoff } },
-        { status: 'completed', completedAt: { gte: cutoff } },
-      ],
-    },
-    select: { abandonedAt: true, completedAt: true },
-    orderBy: [{ abandonedAt: 'desc' }, { completedAt: 'desc' }],
-  });
-  if (recentlyEnded) {
-    const endedAt = recentlyEnded.completedAt ?? recentlyEnded.abandonedAt;
-    if (endedAt) {
-      const availableAt = new Date(endedAt.getTime() + cooldownMs);
-      return { error: `cooldown:${availableAt.toISOString()}` };
+    const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 20 * 60 * 60 * 1000);
+    const cutoff = new Date(Date.now() - cooldownMs);
+    const recentlyEnded = await prisma.story.findFirst({
+      where: {
+        userId,
+        OR: [
+          { status: 'abandoned', abandonedAt: { gte: cutoff } },
+          { status: 'completed', completedAt: { gte: cutoff } },
+        ],
+      },
+      select: { abandonedAt: true, completedAt: true },
+      orderBy: [{ abandonedAt: 'desc' }, { completedAt: 'desc' }],
+    });
+    if (recentlyEnded) {
+      const endedAt = recentlyEnded.completedAt ?? recentlyEnded.abandonedAt;
+      if (endedAt) {
+        const availableAt = new Date(endedAt.getTime() + cooldownMs);
+        return { error: `cooldown:${availableAt.toISOString()}` };
+      }
     }
   }
+
+  const guestToken = userId ? null : crypto.randomUUID();
 
   const story = await prisma.story.create({
     data: {
       userId,
+      guestToken,
       genre: toDbGenre(genre),
       title,
       keywords: {
@@ -60,7 +65,18 @@ export async function startStory(
     select: { id: true },
   });
 
-  revalidatePath('/dashboard');
+  if (guestToken) {
+    const cookieStore = await cookies();
+    cookieStore.set('guest_story_token', guestToken, {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7,
+      path: '/',
+    });
+  } else {
+    revalidatePath('/dashboard');
+  }
+
   return { storyId: story.id };
 }
 

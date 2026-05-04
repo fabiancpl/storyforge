@@ -14,6 +14,7 @@ import { clsx } from 'clsx';
 import { Story, Chapter, Feedback } from '@/lib/types';
 import { t } from '@/lib/i18n';
 import { useCountdown } from '@/lib/hooks/useCountdown';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 
 
 function StarDisplay({ rating }: { rating: number }) {
@@ -216,6 +217,15 @@ export function ChapterPageClient({ story, chapter }: Props) {
   return (
     <ChapterReader story={story} chapter={chapter}>
       <div className="space-y-4 pb-20 lg:pb-8">
+        {story.userId === null ? (
+          /* Guest story — prompt sign-in instead of feedback actions */
+          <div className="flex flex-col items-center gap-3 bg-purple-900/20 border border-purple-700/30 rounded-xl p-6 text-center">
+            <p className="text-sm font-semibold text-white">{t.chapter.guestSignInTitle}</p>
+            <p className="text-xs text-zinc-400">{t.chapter.guestSignInSubtext}</p>
+            <GoogleSignInButton callbackUrl="/api/auth/migrate" className="w-full h-11 text-sm" />
+          </div>
+        ) : (
+          <>
         {/* Feedback form or display */}
         {isActiveStory && isCurrentChapter && !hasFeedback ? (
           <FeedbackForm
@@ -332,6 +342,8 @@ export function ChapterPageClient({ story, chapter }: Props) {
               </Button>
             </Link>
           </div>
+        )}
+          </>
         )}
       </div>
     </ChapterReader>

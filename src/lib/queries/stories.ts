@@ -40,6 +40,7 @@ function mapStory(db: StoryWithRelations): Story {
   return {
     id: db.id,
     userId: db.userId,
+    guestToken: db.guestToken ?? undefined,
     genre: fromDbGenre(db.genre),
     keywords: db.keywords.map((k) => ({
       id: k.id,
@@ -74,26 +75,37 @@ export async function getAllStories(userId: string): Promise<Story[]> {
   return rows.map(mapStory);
 }
 
-export async function getStoryById(storyId: string, userId: string): Promise<Story | null> {
-  const db = await prisma.story.findFirst({
-    where: { id: storyId, userId },
-    include: storyInclude,
-  });
+export async function getStoryById(
+  storyId: string,
+  userId: string | null,
+  guestToken?: string
+): Promise<Story | null> {
+  if (!userId && !guestToken) return null;
+  const where = userId ? { id: storyId, userId } : { id: storyId, guestToken };
+  const db = await prisma.story.findFirst({ where, include: storyInclude });
   return db ? mapStory(db) : null;
 }
 
 export async function getChapterWithStory(
   storyId: string,
   chapterNum: number,
-  userId: string
+  userId: string | null,
+  guestToken?: string
 ): Promise<{ story: Story; chapter: Chapter } | null> {
-  const db = await prisma.story.findFirst({
-    where: { id: storyId, userId },
-    include: storyInclude,
-  });
+  if (!userId && !guestToken) return null;
+  const where = userId ? { id: storyId, userId } : { id: storyId, guestToken };
+  const db = await prisma.story.findFirst({ where, include: storyInclude });
   if (!db) return null;
   const story = mapStory(db);
   const chapter = story.chapters.find((ch) => ch.number === chapterNum);
   if (!chapter) return null;
   return { story, chapter };
+}
+
+export async function getStoryByGuestToken(guestToken: string): Promise<Story | null> {
+  const db = await prisma.story.findUnique({
+    where: { guestToken },
+    include: storyInclude,
+  });
+  return db ? mapStory(db) : null;
 }

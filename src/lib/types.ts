@@ -36,7 +36,8 @@ export interface Feedback {
 
 export interface Story {
   id: string;
-  userId: string;
+  userId: string | null;
+  guestToken?: string;
   genre: Genre;
   keywords: Keyword[]; // stored copy
   title: string;

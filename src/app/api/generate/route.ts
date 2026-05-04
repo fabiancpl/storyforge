@@ -5,11 +5,6 @@ import { createFirstChapterStream, createNextChapterStream, saveDebugResponse } 
 import { Genre, Keyword } from '@/lib/types';
 
 export async function POST(req: NextRequest) {
-  const session = await auth();
-  if (!session) {
-    return new Response('Unauthorized', { status: 401 });
-  }
-
   let body: unknown;
   try {
     body = await req.json();
@@ -29,11 +24,17 @@ export async function POST(req: NextRequest) {
       if (!genre || !Array.isArray(keywords)) {
         return new Response('Missing genre or keywords', { status: 400 });
       }
-      const { stream, debugFile } = createFirstChapterStream(genre, keywords, session.user.id);
+      const session = await auth();
+      const { stream, debugFile } = createFirstChapterStream(genre, keywords, session?.user?.id ?? null);
       return streamResponse(stream, debugFile);
     }
 
     if (type === 'next') {
+      const session = await auth();
+      if (!session) {
+        return new Response('Unauthorized', { status: 401 });
+      }
+
       const { storyId } = body as { storyId: string };
       if (!storyId) {
         return new Response('Missing storyId', { status: 400 });

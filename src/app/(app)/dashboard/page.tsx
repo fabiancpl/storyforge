@@ -10,11 +10,17 @@ import { clsx } from 'clsx';
 import { t } from '@/lib/i18n';
 import { genreBadgeMap } from '@/lib/genre-styles';
 import { ActiveStoryCard } from '@/components/story/ActiveStoryCard';
+import { MigrationNotice } from '@/components/dashboard/MigrationNotice';
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string }>;
+}) {
   const session = await auth();
   if (!session) redirect('/');
 
+  const { notice } = await searchParams;
   const [activeStory, stories] = await Promise.all([
     getActiveStory(session.user.id),
     getAllStories(session.user.id),
@@ -31,6 +37,7 @@ export default async function DashboardPage() {
   const firstName = session.user.name?.split(' ')[0] ?? 'there';
 
   return (
+    <>
     <div
       className={
         isNewUser
@@ -147,5 +154,7 @@ export default async function DashboardPage() {
         </div>
       )}
     </div>
+    {notice === 'story_kept' && <MigrationNotice />}
+    </>
   );
 }

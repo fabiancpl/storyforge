@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession, signIn } from 'next-auth/react';
@@ -80,9 +81,19 @@ export default function LoginPage() {
           ))}
         </div>
 
+        {/* Try without account */}
+        <Link href="/story/new" className="block mb-3">
+          <Button
+            variant="outline"
+            className="w-full border-purple-500/50 text-purple-300 hover:bg-purple-900/30 hover:text-purple-200 font-semibold h-12 text-base"
+          >
+            {t.landing.tryNow}
+          </Button>
+        </Link>
+
         {/* Sign in */}
         <Button
-          onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
+          onClick={() => signIn('google', { callbackUrl: '/api/auth/migrate' })}
           className="w-full bg-white text-zinc-900 hover:bg-zinc-100 font-semibold h-12 text-base gap-2"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">

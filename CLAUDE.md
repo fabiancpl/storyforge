@@ -34,12 +34,31 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
 ### Database
 - **Prisma v7**: connection config lives in `prisma.config.ts`, not `schema.prisma`
 - Runtime client in `src/lib/prisma.ts` — singleton pattern using `globalThis`, uses `@prisma/adapter-pg`
+- `DATABASE_URL` = database URL used by the app at runtime
+- `DATABASE_URL_DIRECT` = database URL used by Prisma CLI (`prisma db push`, `prisma generate`)
+
+#### Local development (PostgreSQL 16 in WSL2)
+- PostgreSQL 16 runs on `127.0.0.1:5432`, username `postgres`, password `postgres`, database `storyforge_dev`
+- Uses TCP (`127.0.0.1`) with `scram-sha-256` auth — peer auth only works via Unix socket as the system user
+- Both `DATABASE_URL` and `DATABASE_URL_DIRECT` point to the same local URL (no pgbouncer)
+- `npx prisma db push` works normally — no workaround needed
+  ```bash
+  npx prisma db push
+  ```
+- `.env.local` connection strings (currently active):
+  ```
+  DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:5432/storyforge_dev"
+  DATABASE_URL_DIRECT="postgresql://postgres:postgres@127.0.0.1:5432/storyforge_dev"
+  ```
+- To switch back to Supabase for local testing, swap in the commented-out Supabase lines in `.env.local`
+
+#### Supabase (production) — WSL2 notes (kept for reference)
 - `DATABASE_URL` = Supabase transaction pooler (port 6543) — used by the app at runtime
 - `DATABASE_URL_DIRECT` = Supabase direct connection (port 5432) — used by Prisma CLI only
 - **WSL2 note**: the direct Supabase hostname (`db.[ref].supabase.co`) is IPv6-only; always use the pooler URL (`aws-0-[region].pooler.supabase.com:6543`) for `DATABASE_URL` locally
 - Pooler URL requires `?pgbouncer=true` and username format `postgres.[project-ref]`
 - Special chars in passwords must be URL-encoded in connection strings (`&`→`%26`, `$`→`%24`, `!`→`%21`)
-- **Schema changes on WSL2**: `npx prisma db push` hangs indefinitely because Prisma's schema engine (Rust-based) cannot complete authentication through the pgbouncer pooler, even though the Node.js `pg` client connects fine. Workaround: apply DDL directly via the `pg` client, then run `npx prisma generate`:
+- **Schema changes via Supabase on WSL2**: `npx prisma db push` hangs indefinitely because Prisma's schema engine (Rust-based) cannot complete authentication through the pgbouncer pooler, even though the Node.js `pg` client connects fine. Workaround: apply DDL directly via the `pg` client, then run `npx prisma generate`:
   ```js
   // Run once to apply the migration
   node -e "
@@ -68,21 +87,25 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
 
 ### Routing
 ```
-/                              Login landing (redirects to /dashboard if logged in)
+/                              Landing page — "Try for free" CTA + Google sign-in
 /(app)/layout.tsx              Auth guard — server component, calls auth() + redirect('/')
 /dashboard                     Active story card, onboarding for new users, recent completed
-/story/new                     2-step wizard: genre selection → keyword selection (min 3 of 10)
+/(story)/layout.tsx            Header-only layout — AppLayout for auth users, minimal header + sign-in for guests
+/story/new                     2-step wizard: genre selection → keyword selection (min 3 of 10); open to guests
 /story/[storyId]               Story overview with chapter list and per-chapter ratings
-/story/[storyId]/chapter/[num] Chapter reader + inline feedback form
+/story/[storyId]/chapter/[num] Chapter reader + feedback form (guests see sign-in panel instead)
 /library                       All stories grouped by Active / Completed / Abandoned
 /settings                      User profile (name) and WhatsApp notification number
+/api/auth/migrate              GET — migrates guest story to authenticated user after sign-in
 ```
+
+Story routes live under `/(story)/` (not `/(app)/`) so they are accessible without auth. Access control is enforced per-page: `[storyId]` pages require either a valid session or a matching `guest_story_token` cookie; unauthenticated requests with neither redirect to `/`.
 
 ### Page Pattern
 Pages are **server wrappers** that fetch data and pass it to **client components** for interactivity:
-- `src/app/(app)/story/new/page.tsx` → `<NewStoryWizard>` (client)
-- `src/app/(app)/story/[storyId]/page.tsx` → `<ChapterList>` + `<AbandonStoryButton>` (both client)
-- `src/app/(app)/story/[storyId]/chapter/[num]/page.tsx` → `<ChapterPageClient>` (client)
+- `src/app/(story)/story/new/page.tsx` → `<NewStoryWizard>` (client)
+- `src/app/(story)/story/[storyId]/page.tsx` → `<ChapterList>` + `<AbandonStoryButton>` (both client)
+- `src/app/(story)/story/[storyId]/chapter/[num]/page.tsx` → `<ChapterPageClient>` (client)
 
 `<ChapterList>` must be a client component because it runs a live countdown (`useCountdown`) for the cooldown state. It derives chapter states from the `story` prop — no extra fetch needed.
 
@@ -91,6 +114,8 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 `<KeywordList>` (`src/components/story/KeywordList.tsx`) is a shared component that renders story keyword badges truncated to a single row, with a `+N` overflow badge. Used by both `StoryCard` and `ActiveStoryCard`.
 
 ### Data Model (`src/lib/types.ts`)
+- `Story.userId` is `string | null` — null for guest stories (no account)
+- `Story.guestToken` is an optional UUID stored as an httpOnly cookie (`guest_story_token`, 7-day maxAge); used to validate guest ownership before authentication
 - `Story` contains an embedded `keywords: Keyword[]` array (snapshot at creation time)
 - `Chapter.number` is 1–5
 - `Feedback.toneHint` is optional; injected into next chapter generation prompt
@@ -188,8 +213,8 @@ Add the Vercel deployment URL to the OAuth client in Google Cloud Console:
 ### `NEXT_PUBLIC_APP_LOCALE` and i18n on Vercel
 `NEXT_PUBLIC_*` vars are inlined at **build time** by Next.js — changing them in the Vercel dashboard requires a **redeploy** to take effect (not just a restart).
 
-### Technical debt — multiple environments
-Currently there is a single Supabase branch (default) shared between local dev and production. There is no preview/staging DB. Proper multi-environment support (separate Supabase branches per Vercel environment, preview deployments with isolated DBs) has not been set up and should be treated as outstanding technical debt.
+### Technical debt — preview/staging environments
+Currently there is a single Supabase branch (default). Despite there is a local PostgreSQL instance for development purposes, there is no preview/staging DB. Proper multi-environment support (separate Supabase branches per Vercel environment, preview deployments with isolated DBs) has not been set up.
 
 ### Technical debt — concurrent chapter generation from multiple devices
 Two devices can simultaneously pass the pre-flight checks in `POST /api/generate` (both read the same `nextChapterAvailableAt` before either clears it) and both fire a full Claude streaming request. The DB `@@unique([storyId, number])` constraint on `Chapter` plus the `P2002` catch in `unlockNextChapter` prevent a duplicate row, but one LLM generation is wasted entirely. Fix: clear `nextChapterAvailableAt` (or set a `generating` flag) atomically before starting the stream, so the second device's pre-flight check fails immediately rather than at save time.

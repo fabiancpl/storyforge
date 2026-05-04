@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import { getStoryById } from '@/lib/queries/stories';
@@ -22,15 +23,21 @@ export default async function StoryOverviewPage({
   params: Promise<{ storyId: string }>;
 }) {
   const session = await auth();
-  if (!session) redirect('/');
+  const userId = session?.user?.id ?? null;
+  const cookieStore = await cookies();
+  const guestToken = userId ? null : cookieStore.get('guest_story_token')?.value ?? null;
+
+  if (!userId && !guestToken) redirect('/');
 
   const { storyId } = await params;
-  const story = await getStoryById(storyId, session.user.id);
+  const story = await getStoryById(storyId, userId, guestToken ?? undefined);
 
   if (!story) notFound();
 
   const genre = t.genres.find((g) => g.id === story.genre);
   const genreLabel = genre?.label;
+  const currentChapterHasFeedback =
+    story.chapters.find((c) => c.number === story.currentChapter)?.feedback != null;
   const ratedChapters = story.chapters.filter((c) => c.feedback);
   const avgRating =
     ratedChapters.length > 0
@@ -123,7 +130,9 @@ export default async function StoryOverviewPage({
       <div className="space-y-4">
         <h2 className="text-base font-semibold text-white">{t.storyOverview.chapters}</h2>
         <ChapterList story={story} />
-        {story.status === 'active' && <AbandonStoryButton storyId={story.id} />}
+        {story.status === 'active' && story.userId !== null && currentChapterHasFeedback && (
+          <AbandonStoryButton storyId={story.id} />
+        )}
       </div>
     </div>
   );

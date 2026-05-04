@@ -9,8 +9,8 @@ npm run dev      # Start dev server at http://localhost:3000 (sets NODE_OPTIONS 
 npm run build    # Production build (run to verify no TS/compile errors)
 npm run start    # Start production server
 npm run lint     # Run ESLint
-npx prisma db push          # Apply schema changes to the database (use this, not migrate dev)
-npx prisma generate         # Regenerate Prisma client after schema changes
+npx prisma migrate dev --name <description>   # Create migration file + apply to local DB
+npx prisma generate                           # Regenerate Prisma client (also run automatically by migrate dev)
 ```
 
 ## Architecture
@@ -51,6 +51,19 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
   DATABASE_URL_DIRECT="postgresql://postgres:postgres@127.0.0.1:5432/storyforge_dev"
   ```
 - To switch back to Supabase for local testing, swap in the commented-out Supabase lines in `.env.local`
+
+### Schema migrations workflow
+
+Migration files live in `prisma/migrations/` and are committed alongside code. **Never use `prisma db push` for schema changes** — it bypasses migration tracking.
+
+**In a feature branch (schema change):**
+1. Edit `schema.prisma`
+2. `npx prisma migrate dev --name describe_the_change` — creates `prisma/migrations/TIMESTAMP_name/migration.sql` and applies it to the local DB
+3. Commit the migration file together with the code that uses it
+
+**On deploy (Vercel → main):** `migrate deploy` in the build command applies any unapplied migrations automatically. It is a no-op if nothing is pending — safe on every deploy.
+
+**Baseline migration:** `prisma/migrations/20260504175552_init/` was generated with `prisma migrate diff --from-empty --to-schema` and marked as applied on both local and production DBs via `prisma migrate resolve --applied`. It represents the full schema at the point migrations were introduced.
 
 #### Supabase (production) — WSL2 notes (kept for reference)
 - `DATABASE_URL` = Supabase transaction pooler (port 6543) — used by the app at runtime
@@ -201,9 +214,10 @@ done < .env
 ### Build command
 Override the default in Vercel → Settings → General → Build Command:
 ```
-npx prisma generate && npm run build
+npx prisma migrate deploy && npx prisma generate && npm run build
 ```
-`prisma generate` must run before `next build`. It does not connect to the DB — `DATABASE_URL_DIRECT` is optional at build time (see `prisma.config.ts`).
+- `migrate deploy` applies any pending migrations to the production DB (requires `DATABASE_URL_DIRECT` to be set in Vercel env vars). No-op when schema is already in sync.
+- `prisma generate` regenerates the Prisma client — must run before `next build`.
 
 ### Google OAuth
 Add the Vercel deployment URL to the OAuth client in Google Cloud Console:

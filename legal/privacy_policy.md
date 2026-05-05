@@ -1,4 +1,4 @@
-# Política de Privacidad y Tratamiento de Datos Personales de TramIA
+# Política de Privacidad y Tratamiento de Datos Personales
 
 **Última actualización:** 5 de mayo de 2026
 

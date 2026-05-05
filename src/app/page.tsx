@@ -116,6 +116,17 @@ export default function LoginPage() {
           </svg>
           {t.landing.signIn}
         </Button>
+
+        {/* Footer */}
+        <div className="mt-8 flex items-center justify-center gap-4">
+          <Link href="/legal/privacy-policy" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">
+            {t.landing.legal.privacyPolicy}
+          </Link>
+          <span className="text-zinc-700 text-xs">·</span>
+          <Link href="/legal/terms-of-service" className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors">
+            {t.landing.legal.termsOfService}
+          </Link>
+        </div>
       </div>
     </div>
   );

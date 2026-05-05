@@ -7,7 +7,7 @@ export const es: Translations = {
 
   metadata: {
     title: 'TramIA',
-    description: 'Una app de historias interactivas adaptadas a tus intereses, con un capítulo nuevo cada día.',
+    description: 'Tu historia, a tu ritmo.',
   },
 
   nav: {

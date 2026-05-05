@@ -4,6 +4,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { BookOpen } from 'lucide-react';
 import { t } from '@/lib/i18n';
+import Link from 'next/link';
 
 export default async function StoryLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
@@ -19,10 +20,10 @@ export default async function StoryLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <header className="h-14 border-b border-white/10 bg-background/80 backdrop-blur-sm flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
-        <div className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-purple-400" />
           <span className="text-2xl font-extrabold text-white tracking-tight">{t.app.name}</span>
-        </div>
+        </Link>
         <GoogleSignInButton callbackUrl="/api/auth/migrate" className="h-9 text-sm px-4" />
       </header>
       <main className="flex-1">

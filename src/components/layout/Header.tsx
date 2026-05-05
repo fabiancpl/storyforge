@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { LogOut, BookOpen, Settings } from 'lucide-react';
 import { t } from '@/lib/i18n';
+import Link from 'next/link';
 
 export function Header() {
   const { data: session } = useSession();
@@ -29,10 +30,10 @@ export function Header() {
 
   return (
     <header className="h-14 border-b border-white/10 bg-background/80 backdrop-blur-sm flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
-      <div className="flex items-center gap-2">
+      <Link href="/dashboard" className="flex items-center gap-2">
         <BookOpen className="w-5 h-5 text-purple-400" />
         <span className="text-2xl font-extrabold text-white tracking-tight">{t.app.name}</span>
-      </div>
+      </Link>
 
       <div className="ml-auto">
         <DropdownMenu>

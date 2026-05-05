@@ -110,7 +110,14 @@ Migration files live in `prisma/migrations/` and are committed alongside code. *
 /library                       All stories grouped by Active / Completed / Abandoned
 /settings                      User profile (name) and WhatsApp notification number
 /api/auth/migrate              GET — migrates guest story to authenticated user after sign-in
+/legal/[doc]                   Static legal documents rendered from Markdown — supports `privacy-policy` and `terms-of-service`
 ```
+
+#### Legal pages (`/legal/[doc]`)
+- Source files: `legal/privacy_policy.md` and `legal/terms_of_service.md` (project root)
+- Rendered server-side on every request using `marked` (npm package) — changes to `.md` files take effect on the next deploy
+- URL slug → filename mapping is hardcoded in `src/app/legal/[doc]/page.tsx`; unknown slugs return 404
+- Dynamic (not statically pre-rendered) because `auth()` is called to determine the header logo destination
 
 Story routes live under `/(story)/` (not `/(app)/`) so they are accessible without auth. Access control is enforced per-page: `[storyId]` pages require either a valid session or a matching `guest_story_token` cookie; unauthenticated requests with neither redirect to `/`.
 
@@ -172,6 +179,13 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - `t.genres` is a `GenreInfo[]` array (id, label, description, emoji, color) — iterate directly, look up with `.find()`
 - `t.keywords` is a `Record<string, string>` (id → label) — keyword IDs follow the pattern `{genre}-{1..10}` (e.g. `horror-1`, `sci-fi-3`)
 - `GenreInfo` interface is defined in `src/lib/types.ts`
+
+### Header logo navigation
+The logo links to different destinations depending on auth state:
+- **Authenticated** (`Header.tsx`): links to `/dashboard`
+- **Unauthenticated** (`(story)/layout.tsx` guest header, `legal/[doc]` page): links to `/`
+
+This is safe for the guest migration flow — navigating to `/` does not clear the `guest_story_token` cookie, so the migration route still claims the guest story when the user signs in from the landing page.
 
 ### Design Conventions
 - Dark theme only (no toggle) — `<html class="dark">` set at root

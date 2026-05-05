@@ -9,8 +9,8 @@ npm run dev      # Start dev server at http://localhost:3000 (sets NODE_OPTIONS 
 npm run build    # Production build (run to verify no TS/compile errors)
 npm run start    # Start production server
 npm run lint     # Run ESLint
-npx prisma db push          # Apply schema changes to the database (use this, not migrate dev)
-npx prisma generate         # Regenerate Prisma client after schema changes
+npx prisma migrate dev --name <description>   # Create migration file + apply to local DB
+npx prisma generate                           # Regenerate Prisma client (also run automatically by migrate dev)
 ```
 
 ## Architecture
@@ -51,6 +51,19 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
   DATABASE_URL_DIRECT="postgresql://postgres:postgres@127.0.0.1:5432/storyforge_dev"
   ```
 - To switch back to Supabase for local testing, swap in the commented-out Supabase lines in `.env.local`
+
+### Schema migrations workflow
+
+Migration files live in `prisma/migrations/` and are committed alongside code. **Never use `prisma db push` for schema changes** — it bypasses migration tracking.
+
+**In a feature branch (schema change):**
+1. Edit `schema.prisma`
+2. `npx prisma migrate dev --name describe_the_change` — creates `prisma/migrations/TIMESTAMP_name/migration.sql` and applies it to the local DB
+3. Commit the migration file together with the code that uses it
+
+**On deploy (Vercel → main):** `migrate deploy` in the build command applies any unapplied migrations automatically. It is a no-op if nothing is pending — safe on every deploy.
+
+**Baseline migration:** `prisma/migrations/20260504175552_init/` was generated with `prisma migrate diff --from-empty --to-schema` and marked as applied on both local and production DBs via `prisma migrate resolve --applied`. It represents the full schema at the point migrations were introduced.
 
 #### Supabase (production) — WSL2 notes (kept for reference)
 - `DATABASE_URL` = Supabase transaction pooler (port 6543) — used by the app at runtime
@@ -97,7 +110,14 @@ Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components
 /library                       All stories grouped by Active / Completed / Abandoned
 /settings                      User profile (name) and WhatsApp notification number
 /api/auth/migrate              GET — migrates guest story to authenticated user after sign-in
+/legal/[doc]                   Static legal documents rendered from Markdown — supports `privacy-policy` and `terms-of-service`
 ```
+
+#### Legal pages (`/legal/[doc]`)
+- Source files: `legal/privacy_policy.md` and `legal/terms_of_service.md` (project root)
+- Rendered server-side on every request using `marked` (npm package) — changes to `.md` files take effect on the next deploy
+- URL slug → filename mapping is hardcoded in `src/app/legal/[doc]/page.tsx`; unknown slugs return 404
+- Dynamic (not statically pre-rendered) because `auth()` is called to determine the header logo destination
 
 Story routes live under `/(story)/` (not `/(app)/`) so they are accessible without auth. Access control is enforced per-page: `[storyId]` pages require either a valid session or a matching `guest_story_token` cookie; unauthenticated requests with neither redirect to `/`.
 
@@ -160,6 +180,13 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 - `t.keywords` is a `Record<string, string>` (id → label) — keyword IDs follow the pattern `{genre}-{1..10}` (e.g. `horror-1`, `sci-fi-3`)
 - `GenreInfo` interface is defined in `src/lib/types.ts`
 
+### Header logo navigation
+The logo links to different destinations depending on auth state:
+- **Authenticated** (`Header.tsx`): links to `/dashboard`
+- **Unauthenticated** (`(story)/layout.tsx` guest header, `legal/[doc]` page): links to `/`
+
+This is safe for the guest migration flow — navigating to `/` does not clear the `guest_story_token` cookie, so the migration route still claims the guest story when the user signs in from the landing page.
+
 ### Design Conventions
 - Dark theme only (no toggle) — `<html class="dark">` set at root
 - Genre color palette: `red-*` Horror, `amber-*` Fantasy, `cyan-*` Sci-Fi
@@ -201,9 +228,10 @@ done < .env
 ### Build command
 Override the default in Vercel → Settings → General → Build Command:
 ```
-npx prisma generate && npm run build
+npx prisma migrate deploy && npx prisma generate && npm run build
 ```
-`prisma generate` must run before `next build`. It does not connect to the DB — `DATABASE_URL_DIRECT` is optional at build time (see `prisma.config.ts`).
+- `migrate deploy` applies any pending migrations to the production DB (requires `DATABASE_URL_DIRECT` to be set in Vercel env vars). No-op when schema is already in sync.
+- `prisma generate` regenerates the Prisma client — must run before `next build`.
 
 ### Google OAuth
 Add the Vercel deployment URL to the OAuth client in Google Cloud Console:
@@ -218,6 +246,39 @@ Currently there is a single Supabase branch (default). Despite there is a local 
 
 ### Technical debt — concurrent chapter generation from multiple devices
 Two devices can simultaneously pass the pre-flight checks in `POST /api/generate` (both read the same `nextChapterAvailableAt` before either clears it) and both fire a full Claude streaming request. The DB `@@unique([storyId, number])` constraint on `Chapter` plus the `P2002` catch in `unlockNextChapter` prevent a duplicate row, but one LLM generation is wasted entirely. Fix: clear `nextChapterAvailableAt` (or set a `generating` flag) atomically before starting the stream, so the second device's pre-flight check fails immediately rather than at save time.
+
+## Brand assets & og:image
+
+### Static profile images (`public/brand/`)
+Generated by `node scripts/generate-brand-assets.js`. Produces `.svg`, `.png`, and `.jpg` for each variant defined in the `VARIANTS` array at the top of the script. To add a new locale, add an entry there and re-run.
+
+| File | Purpose |
+|---|---|
+| `tramia-profile.*` | Spanish profile photo (TramIA) |
+| `storyforge-profile.*` | English profile photo (Storyforge) |
+| `og-preview.png` | Verification copy of the og:image — not used at runtime |
+
+**Font in brand assets**: the script base64-encodes `public/fonts/nunito-sans-latin-400.ttf` and `nunito-sans-latin-800.ttf` and injects them as `@font-face` data URIs into each SVG before passing it to sharp. This is required because librsvg (sharp's SVG renderer) resolves fonts via Fontconfig — Nunito Sans is not a system font on this host, so without embedding it would fall back to Noto Sans. Both weights are needed: 800 for the app name, 400 for the tagline.
+
+### og:image (`src/app/opengraph-image.tsx`)
+- **Size**: 1200×630 (`next/og` `ImageResponse`, statically pre-rendered at build time)
+- **Font**: Nunito Sans ExtraBold (weight 800) loaded from `public/fonts/nunito-sans-latin-800.ttf` — a static TTF instance extracted from the variable-font woff2 that `next/font/google` downloads. Satori does not support variable fonts or woff2, so the TTF must be a static instance.
+- **Icon ratio**: BookOpen icon is 62.6% of the container width (163px in a 260px container) — same ratio as the brand asset SVGs (288px in a 460px container), matching the visual proportions across all outputs.
+- **Regenerating the font files**: if the Nunito Sans version changes (i.e. `next/font/google` downloads a new woff2), regenerate the TTFs with:
+  ```bash
+  python3 -c "
+  from fontTools.ttLib import TTFont
+  from fontTools.varLib.instancer import instantiateVariableFont
+  src = '.next/static/media/<hash>-s.p.<hash>.woff2'   # the .p. file = primary Latin subset
+  for w in [400, 800]:
+    f = TTFont(src)
+    instantiateVariableFont(f, {'wght': w}, inplace=True)
+    f.flavor = None
+    f.save(f'public/fonts/nunito-sans-latin-{w}.ttf')
+  "
+  ```
+  The `.p.` segment in the woff2 filename marks the primary (basic Latin, U+0000–00FF) subset — the only one needed for the og:image.
+- **Design**: Midnight Galaxy background (identical layers to the landing page) + `BookOpen` icon in a `rounded-2xl` container + app name (`t.app.name`) in white.
 
 ## Internationalization (i18n)
 

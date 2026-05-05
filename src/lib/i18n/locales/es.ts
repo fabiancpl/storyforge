@@ -37,6 +37,10 @@ export const es: Translations = {
     },
     signIn: 'Iniciar sesión con Google',
     tryNow: 'Probar ahora',
+    legal: {
+      privacyPolicy: 'Política de Privacidad',
+      termsOfService: 'Términos de Servicio',
+    },
   },
 
   dashboard: {

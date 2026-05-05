@@ -36,6 +36,10 @@ export const en = {
     },
     signIn: 'Sign in with Google',
     tryNow: 'Try for free',
+    legal: {
+      privacyPolicy: 'Privacy Policy',
+      termsOfService: 'Terms of Service',
+    },
   },
 
   dashboard: {

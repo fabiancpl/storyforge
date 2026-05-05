@@ -1,4 +1,4 @@
-# Términos de Servicio de TramIA
+# Términos de Servicio
 
 **Última actualización:** 5 de mayo de 2026
 

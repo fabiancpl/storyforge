@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   }
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? '';
-  const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 20 * 60 * 60 * 1000);
+  const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 24 * 60 * 60 * 1000);
   const now = new Date();
   const cooldownCutoff = new Date(now.getTime() - cooldownMs);
 

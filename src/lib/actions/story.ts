@@ -25,7 +25,7 @@ export async function startStory(
     });
     if (existing) return { error: 'You already have an active story' };
 
-    const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 20 * 60 * 60 * 1000);
+    const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 24 * 60 * 60 * 1000);
     const cutoff = new Date(Date.now() - cooldownMs);
     const recentlyEnded = await prisma.story.findFirst({
       where: {
@@ -99,7 +99,7 @@ export async function submitFeedback(
   if (story.status !== 'active') return { error: 'Story is not active' };
 
   const isLastChapter = story.currentChapter >= 5;
-  const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 20 * 60 * 60 * 1000);
+  const cooldownMs = Number(process.env.CHAPTER_COOLDOWN_MS ?? 24 * 60 * 60 * 1000);
   const nextChapterAvailableAt = isLastChapter
     ? null
     : new Date(Date.now() + cooldownMs);

@@ -282,8 +282,18 @@ Add the Vercel deployment URL to the OAuth client in Google Cloud Console:
 
 ## Known Issues / Technical Debt
 
-### No preview/staging DB
-Currently there is a single Supabase branch (default). Despite there is a local PostgreSQL instance for development purposes, there is no preview/staging DB. Proper multi-environment support (separate Supabase branches per Vercel environment, preview deployments with isolated DBs) has not been set up.
+1. No preview/staging DB. Currently there is a single Supabase branch (default). Despite there is a local PostgreSQL instance for development purposes, there is no preview/staging DB. Proper multi-environment support (separate Supabase branches per Vercel environment, preview deployments with isolated DBs) has not been set up.
 
-### Concurrent chapter generation from multiple devices
-Two devices can simultaneously pass the pre-flight checks in `POST /api/generate` (both read the same `nextChapterAvailableAt` before either clears it) and both fire a full Claude streaming request. The DB `@@unique([storyId, number])` constraint on `Chapter` plus the `P2002` catch in `unlockNextChapter` prevent a duplicate row, but one LLM generation is wasted entirely. Fix: clear `nextChapterAvailableAt` (or set a `generating` flag) atomically before starting the stream, so the second device's pre-flight check fails immediately rather than at save time.
+2. Concurrent chapter generation from multiple devices. Two devices can simultaneously pass the pre-flight checks in `POST /api/generate` (both read the same `nextChapterAvailableAt` before either clears it) and both fire a full Claude streaming request. The DB `@@unique([storyId, number])` constraint on `Chapter` plus the `P2002` catch in `unlockNextChapter` prevent a duplicate row, but one LLM generation is wasted entirely. Fix: clear `nextChapterAvailableAt` (or set a `generating` flag) atomically before starting the stream, so the second device's pre-flight check fails immediately rather than at save time.
+
+## Potential improvements
+
+1. Persist streaming server-side, not client-mediated. Today `/api/generate` streams text to the browser, which then calls a Server Action to save. If the user closes the tab mid-stream, the generation is lost — and you've already paid for the tokens. I'd write to the DB as the stream progresses (chunk into a Chapter row with a status: 'generating' | 'complete'), then have the client read from the DB. This also fixes the concurrent-generation race marked as technical debt (set status='generating' atomically as the gate). It removes a class of bugs (lost generations, race conditions, client/server desync)rather than just paying down debt.
+
+2. Genre as TEXT + check constraint, not Postgres enum. The sci-fi ↔ sci_fi mapping in `src/lib/db-helpers.ts` exists purely because enums can't have hyphens. Adding/removing a genre now requires a migration. A text column with a check constraint (or just an app-layer validator) is more flexible at no real cost.
+
+3. Routing middleware for the guest/auth boundary. Per-page cookie+session checks across `/(story)/` are duplicated logic that's easy to drift. Vercel Routing Middleware (or Next middleware) would centralize "valid session OR matching `guest_story_token`" once.
+
+4. Runtime locale, not build-time. `NEXT_PUBLIC_APP_LOCALE` is inlined at build, so EN/ES require separate deploys. Reading from a cookie/header with a server-side `t()` factory would let one deploy serve both — and lets users switch.
+
+5. A real test harness for the cooldown/feedback rules. The 24h cooldowns, "1 active story", and auto-complete-on-ch5 logic are pure server-side state machines — exactly what's worth a Vitest suite hitting `actions/story.ts` against a throwaway Postgres. Right now the only safety net is `npm run build`. See [TESTS-PLAN.md](./TESTS-PLAN.md) for the proposed suite.

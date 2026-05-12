@@ -8,25 +8,25 @@ Al crear una cuenta, acceder o usar la aplicación, aceptas estos Términos. Si 
 
 ## 1. Descripción del servicio
 
-TramIA permite a los usuarios:
+Con TramIA puedes:
 
 * Elegir un género de historia.
 * Seleccionar hasta tres palabras clave, temas o subtemas.
 * Recibir un título y un primer capítulo generado con inteligencia artificial.
 * Leer capítulos diarios.
 * Enviar retroalimentación mediante calificación de 1 a 5 estrellas y un comentario corto.
-* Recibir nuevos capítulos personalizados con base en la retroalimentación.
+* Recibir nuevos capítulos personalizados con base en tu retroalimentación.
 * Continuar una historia hasta un máximo de cinco capítulos.
 * Abandonar una historia activa.
 * Tener una sola historia activa a la vez.
 
-La aplicación busca ofrecer una experiencia personalizada de lectura, pero no garantiza que todas las historias sean del gusto del usuario.
+La aplicación busca ofrecer una experiencia personalizada de lectura, pero no garantiza que todas las historias sean de tu gusto.
 
-Las historias generadas en TramIA son personales para cada usuario. La aplicación permite visualizarlas dentro de TramIA, pero no permite exportarlas, descargarlas, republicarlas ni compartirlas públicamente desde la aplicación.
+Tus historias generadas en TramIA son personales e intransferibles. Puedes visualizarlas dentro de TramIA, pero no exportarlas, descargarlas, republicarlas ni compartirlas públicamente desde la aplicación.
 
 ## 2. Elegibilidad
 
-Para usar TramIA debes ser mayor de edad conforme a la legislación colombiana o contar con autorización de tus padres, tutores o representantes legales si eres menor de edad.
+Para usar TramIA debes tener 18 años o más, o contar con autorización de tus padres, tutores o representantes legales si eres menor de esa edad.
 
 TramIA no está dirigida a niños o niñas menores de edad sin la autorización correspondiente. Al usar la aplicación, declaras que cumples con estas condiciones.
 
@@ -63,7 +63,7 @@ No puedes usar la aplicación para:
 
 ## 5. Contenido proporcionado por el usuario
 
-El usuario puede proporcionar palabras clave, temas, subtemas, calificaciones y comentarios.
+Puedes proporcionar palabras clave, temas, subtemas, calificaciones y comentarios.
 
 Conservas los derechos que tengas sobre el contenido que ingreses. Sin embargo, al usar la aplicación, otorgas a Lulo Inc. S.A.S. una licencia limitada, no exclusiva, libre de regalías y aplicable durante el tiempo necesario para usar dicho contenido con el fin de:
 
@@ -88,13 +88,15 @@ El contenido generado puede ser impredecible, incompleto, repetitivo, incorrecto
 
 Las historias generadas por TramIA se ofrecen exclusivamente para uso personal, privado, recreativo y no comercial dentro de la aplicación.
 
-El usuario puede leer y visualizar las historias generadas únicamente dentro de TramIA. La aplicación no permite exportar, descargar, copiar, publicar, vender, sublicenciar, distribuir o explotar comercialmente las historias generadas.
+Puedes leer y visualizar las historias generadas únicamente dentro de TramIA. La aplicación no permite exportar, descargar, copiar, publicar, vender, sublicenciar, distribuir o explotar comercialmente las historias generadas.
 
-Cada historia generada se encuentra asociada al usuario para quien fue creada y no será visible para otros usuarios dentro de la aplicación.
+Esta restricción aplica al contenido narrativo generado por la aplicación. Tu derecho a conocer y acceder a tus datos personales (nombre, correo, palabras clave ingresadas, calificaciones y retroalimentación escrita) se rige de manera independiente por la Política de Privacidad y puedes ejercerlo conforme a lo allí indicado.
+
+Cada historia generada está asociada a tu cuenta y no será visible para otros usuarios dentro de la aplicación.
 
 Lulo Inc. S.A.S. conserva todos los derechos sobre TramIA, incluyendo la aplicación, software, diseño, interfaz, flujos de usuario, marca, logotipos, bases de datos, sistemas de generación, estructura de servicio y tecnología utilizada.
 
-El uso de TramIA no transfiere al usuario ningún derecho de propiedad sobre la aplicación, su tecnología o sus elementos protegidos.
+El uso de TramIA no te transfiere ningún derecho de propiedad sobre la aplicación, su tecnología o sus elementos protegidos.
 
 ## 8. Retroalimentación del usuario
 
@@ -104,7 +106,7 @@ Al enviar retroalimentación, aceptas que podamos analizarla y usarla para ajust
 
 ## 9. Historia activa y generación diaria
 
-El usuario solo puede tener una historia activa a la vez.
+Solo puedes tener una historia activa a la vez.
 
 La generación de capítulos puede estar sujeta a límites diarios, disponibilidad técnica, calidad del sistema o reglas internas de la aplicación.
 
@@ -136,7 +138,7 @@ Estos Términos no transfieren al usuario ningún derecho de propiedad sobre la 
 
 La aplicación puede integrarse con servicios de terceros, incluyendo proveedores de nube, autenticación, analítica, monitoreo de errores e inteligencia artificial.
 
-En particular, TramIA utiliza servicios de inteligencia artificial de Anthropic para generar títulos, capítulos e historias. El uso de estos servicios puede implicar el procesamiento de ciertos datos necesarios para generar el contenido solicitado por el usuario.
+En particular, TramIA utiliza servicios de inteligencia artificial de Anthropic para generar títulos, capítulos e historias. El uso de estos servicios puede implicar el procesamiento de ciertos datos necesarios para generar el contenido que solicitas.
 
 No somos responsables por servicios externos que no controlemos. Sin embargo, procuraremos utilizar proveedores que ofrezcan medidas razonables de seguridad, privacidad y disponibilidad.
 
@@ -149,6 +151,8 @@ Los precios, beneficios, límites y periodos de facturación podrán cambiar con
 Las devoluciones estarán sujetas a la legislación aplicable y a las reglas de la plataforma de pago correspondiente.
 
 Actualmente, TramIA podrá ofrecer funcionalidades gratuitas o de pago según se indique dentro de la aplicación. Si en el futuro se habilitan planes pagos, créditos, suscripciones o compras dentro de la app, las condiciones aplicables se informarán antes de realizar cualquier pago.
+
+Cuando se habiliten compras o suscripciones, el usuario tendrá derecho de retracto dentro de los cinco (5) días hábiles siguientes a la transacción, conforme al artículo 47 de la Ley 1480 de 2011, salvo que el servicio contratado haya sido prestado en su totalidad con el consentimiento expreso del usuario antes de vencer ese plazo.
 
 ## 15. Disponibilidad del servicio
 
@@ -173,6 +177,8 @@ Podemos suspender o terminar tu acceso a la aplicación si:
 * Intentas vulnerar la seguridad del sistema.
 * Generas riesgos para otros usuarios o para la plataforma.
 * Debemos hacerlo por obligación legal.
+
+Salvo en los casos de incumplimiento grave, abuso manifiesto, riesgo de seguridad o exigencia legal, te notificaremos con un plazo razonable antes de proceder con la suspensión o terminación, de manera que puedas remediar la situación o ejercer tus derechos conforme a estos Términos.
 
 También puedes dejar de usar la aplicación en cualquier momento y solicitar la eliminación de tu cuenta conforme a la Política de Privacidad.
 
@@ -207,6 +213,8 @@ El uso continuo de la aplicación después de la actualización implica la acept
 Estos Términos se regirán por las leyes de **Colombia**, salvo que la legislación de protección al consumidor o datos personales aplicable establezca otra cosa.
 
 Cualquier disputa será resuelta ante las autoridades o tribunales competentes de **Bogotá, Colombia**, salvo disposición legal obligatoria en contrario.
+
+Sin perjuicio de lo anterior, podrás presentar reclamaciones ante la **Superintendencia de Industria y Comercio (SIC)** en su calidad de autoridad de protección al consumidor y de datos personales, una vez hayas agotado el trámite de consulta o reclamo directo ante Lulo Inc. S.A.S.
 
 ## 21. Contacto
 

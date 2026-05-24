@@ -46,6 +46,7 @@ npx prisma generate                           # Regenerate Prisma client (also r
 Story routes live under `/(story)/` (not `/(app)/`) so they are accessible without auth. Access control is enforced per-page: `[storyId]` pages require either a valid session or a matching `guest_story_token` cookie; unauthenticated requests with neither redirect to `/`.
 
 ### Page pattern
+
 Pages are **server wrappers** that fetch data and pass it to **client components** for interactivity:
 - `src/app/(story)/story/new/page.tsx` → `<NewStoryWizard>` (client)
 - `src/app/(story)/story/[storyId]/page.tsx` → `<ChapterList>` + `<AbandonStoryButton>` (both client)
@@ -54,12 +55,14 @@ Pages are **server wrappers** that fetch data and pass it to **client components
 `<ChapterList>` must be a client component because it runs a live countdown (`useCountdown`) for the cooldown state. It derives chapter states from the `story` prop — no extra fetch needed.
 
 ### Legal pages (`/legal/[doc]`)
+
 - Source files: `legal/privacy_policy.md` and `legal/terms_of_service.md` (project root)
 - Rendered server-side on every request using `marked` (npm package) — changes to `.md` files take effect on the next deploy
 - URL slug → filename mapping is hardcoded in `src/app/legal/[doc]/page.tsx`; unknown slugs return 404
 - Dynamic (not statically pre-rendered) because `auth()` is called to determine the header logo destination
 
 ### Header logo navigation
+
 The logo links to different destinations depending on auth state:
 - **Authenticated** (`Header.tsx`): links to `/dashboard`
 - **Unauthenticated** (`(story)/layout.tsx` guest header, `legal/[doc]` page): links to `/`
@@ -67,6 +70,7 @@ The logo links to different destinations depending on auth state:
 This is safe for the guest migration flow — navigating to `/` does not clear the `guest_story_token` cookie, so the migration route still claims the guest story when the user signs in from the landing page.
 
 ## Data Model (`src/lib/types.ts`)
+
 - `Story.userId` is `string | null` — null for guest stories (no account)
 - `Story.guestToken` is an optional UUID stored as an httpOnly cookie (`guest_story_token`, 7-day maxAge); used to validate guest ownership before authentication
 - `Story` contains an embedded `keywords: Keyword[]` array (snapshot at creation time)
@@ -80,6 +84,7 @@ This is safe for the guest migration flow — navigating to `/` does not clear t
 ## Data Layer
 
 ### Prisma client
+
 - **Prisma v7**: connection config lives in `prisma.config.ts`, not `schema.prisma`
 - Runtime client in `src/lib/prisma.ts` — singleton pattern using `globalThis`, uses `@prisma/adapter-pg`
 - `DATABASE_URL` = database URL used by the app at runtime
@@ -99,6 +104,7 @@ Migration files live in `prisma/migrations/` and are committed alongside code. *
 **Baseline migration:** `prisma/migrations/20260504175552_init/` was generated with `prisma migrate diff --from-empty --to-schema` and marked as applied on both local and production DBs via `prisma migrate resolve --applied`. It represents the full schema at the point migrations were introduced.
 
 ### State / data flow
+
 - No client-side global store — Server Components read directly via query functions in `src/lib/queries/stories.ts`
 - All mutations go through Server Actions in `src/lib/actions/story.ts`
 - Business rules enforced server-side:
@@ -109,9 +115,11 @@ Migration files live in `prisma/migrations/` and are committed alongside code. *
   - Story auto-completes after Chapter 5 feedback is submitted
 
 ## Auth (`src/auth.ts`)
+
 Auth.js v5 with Google provider and database sessions via `@auth/prisma-adapter`. Exports `{ handlers, auth, signIn, signOut }`. Use `auth()` in server components/actions for the session. `session.user.id` is available via the augmented type in `src/types/next-auth.d.ts`.
 
 ## Story Generation
+
 - **API route**: `POST /api/generate` — auth-checked, streams raw text via `text/plain`
 - **Request body**: `{ type: 'first', genre, keywords }` for Chapter 1; `{ type: 'next', storyId }` for Chapters 2–5
 - **Server module**: `src/lib/claude.ts` — server-only, imports Anthropic SDK + `fs`; builds prompts, returns `messages.stream()`
@@ -124,6 +132,7 @@ Auth.js v5 with Google provider and database sessions via `@auth/prisma-adapter`
 - **Multi-turn generation**: chapter generation uses the Claude API's multi-turn message format. Chapter 1 uses a single user message. Chapters 2–5 reconstruct the full conversation history — alternating user requests and assistant chapter responses, with reader feedback woven into each user turn — so the model has full context when writing subsequent chapters.
 
 ## WhatsApp Notifications
+
 - **Provider abstraction**: `src/lib/whatsapp.ts` — thin router; delegates to the active provider based on `WHATSAPP_PROVIDER` env var (`twilio` | `green-api`, default: `twilio`)
 - **Provider implementations**: `src/lib/whatsapp-providers/twilio.ts` and `src/lib/whatsapp-providers/green-api.ts`
 - **Public API**: `sendNextChapterReady(phone, title, num, url)` and `sendNewStoryReady(phone, appUrl)` — identical signatures regardless of provider. Message text comes from `t.whatsapp` locale strings
@@ -146,11 +155,13 @@ Auth.js v5 with Google provider and database sessions via `@auth/prisma-adapter`
 Language is controlled by the `NEXT_PUBLIC_APP_LOCALE` env var (`en` or `es`). Rebuild required after changing.
 
 ### Translation files & module
+
 - **Translation files**: `src/lib/i18n/locales/en.ts` and `src/lib/i18n/locales/es.ts`
 - **i18n module**: `src/lib/i18n/index.ts` — exports `t` (typed translations) and `locale`
 - **Usage**: `import { t } from '@/lib/i18n'` in any server or client component
 
 ### Static content (genres / keywords)
+
 - 3 genres and 10 keywords per genre live in `src/lib/i18n/locales/en.ts` and `es.ts` — not in a separate data file
 - `t.genres` is a `GenreInfo[]` array (id, label, description, emoji, color) — iterate directly, look up with `.find()`
 - `t.keywords` is a `Record<string, string>` (id → label) — keyword IDs follow the pattern `{genre}-{1..10}` (e.g. `horror-1`, `sci-fi-3`)
@@ -158,6 +169,7 @@ Language is controlled by the `NEXT_PUBLIC_APP_LOCALE` env var (`en` or `es`). R
 - **Keyword labels**: new keywords stored with their translated label at story creation time
 
 ### Locale-specific story prompts
+
 - `prompts/story.en.md` and `prompts/story.es.md` — selected at runtime in `src/lib/claude.ts` based on locale
 - **Override**: `STORY_PROMPT_FILE` env var takes precedence over locale-based selection (add new locales by creating `prompts/story.{locale}.md`)
 
@@ -167,6 +179,7 @@ Language is controlled by the `NEXT_PUBLIC_APP_LOCALE` env var (`en` or `es`). R
 ## Design System
 
 ### Conventions
+
 - Dark theme only (no toggle) — `<html class="dark">` set at root
 - Color tokens (genre / story-status / chapter-state palettes) live in component sources and `src/lib/i18n/locales/*.ts` (`GenreInfo.color`)
 - `next-ready` chapter state requires `story.nextChapterAvailableAt != null` — must match the chapter page's generation condition exactly
@@ -174,6 +187,7 @@ Language is controlled by the `NEXT_PUBLIC_APP_LOCALE` env var (`en` or `es`). R
 - shadcn/ui v4 uses base-ui primitives — no `asChild` prop on `DropdownMenuTrigger`; `Select` `onValueChange` accepts `string | null`
 
 ### Static profile images (`public/brand/`)
+
 Generated by `node scripts/generate-brand-assets.js`. Produces `.svg`, `.png`, and `.jpg` for each variant defined in the `VARIANTS` array at the top of the script. To add a new locale, add an entry there and re-run.
 
 | File | Purpose |
@@ -184,6 +198,7 @@ Generated by `node scripts/generate-brand-assets.js`. Produces `.svg`, `.png`, a
 **Font in brand assets**: the script base64-encodes `public/fonts/nunito-sans-latin-400.ttf` and `nunito-sans-latin-800.ttf` and injects them as `@font-face` data URIs into each SVG before passing it to sharp. This is required because librsvg (sharp's SVG renderer) resolves fonts via Fontconfig — Nunito Sans is not a system font on this host, so without embedding it would fall back to Noto Sans. Both weights are needed: 800 for the app name, 400 for the tagline.
 
 ### og:image (`src/app/opengraph-image.tsx`)
+
 - **Size**: 1200×630 (`next/og` `ImageResponse`, statically pre-rendered at build time)
 - **Font**: Nunito Sans ExtraBold (weight 800) loaded from `public/fonts/nunito-sans-latin-800.ttf` — a static TTF instance extracted from the variable-font woff2 that `next/font/google` downloads. Satori does not support variable fonts or woff2, so the TTF must be a static instance.
 - **Icon ratio**: BookOpen icon is 62.6% of the container width (163px in a 260px container) — same ratio as the brand asset SVGs (288px in a 460px container), matching the visual proportions across all outputs.
@@ -206,6 +221,7 @@ Generated by `node scripts/generate-brand-assets.js`. Produces `.svg`, `.png`, a
 ## Local Development
 
 ### Local Postgres (PostgreSQL 16 in WSL2)
+
 - PostgreSQL 16 runs on `127.0.0.1:5432`, username `postgres`, password `postgres`, database `storyforge_dev`
 - Uses TCP (`127.0.0.1`) with `scram-sha-256` auth — peer auth only works via Unix socket as the system user
 - Both `DATABASE_URL` and `DATABASE_URL_DIRECT` point to the same local URL (no pgbouncer)
@@ -217,6 +233,7 @@ Generated by `node scripts/generate-brand-assets.js`. Produces `.svg`, `.png`, a
 - To switch back to Supabase for local testing, swap in the commented-out Supabase lines in `.env.local`
 
 ### Supabase via WSL2 (kept for reference)
+
 - `DATABASE_URL` = Supabase transaction pooler (port 6543) — used by the app at runtime
 - `DATABASE_URL_DIRECT` = Supabase direct connection (port 5432) — used by Prisma CLI only
 - **WSL2 note**: the direct Supabase hostname (`db.[ref].supabase.co`) is IPv6-only; always use the pooler URL (`aws-0-[region].pooler.supabase.com:6543`) for `DATABASE_URL` locally
@@ -239,17 +256,20 @@ Generated by `node scripts/generate-brand-assets.js`. Produces `.svg`, `.png`, a
   ```
 
 ### Local-only env knobs
+
 - `CHAPTER_COOLDOWN_MS=120000` in `.env.local` shrinks the 24-hour chapter cooldown to 120s for testing. Omit in production.
 - `DEBUG_PROMPTS=1` in `.env.local` writes prompt payloads to `debug/prompts/*.json` (see [Story Generation](#story-generation) for the file format). Local-only because it writes to `process.cwd()/debug/`, which is read-only on Vercel.
 
 ## Deployment (Vercel)
 
 ### Environment files
+
 - `.env` — production values, **gitignored**, used as source of truth for Vercel env vars
 - `.env.local` — local dev overrides (e.g. `CHAPTER_COOLDOWN_MS=120000`, `DEBUG_PROMPTS=1`), also gitignored
 - Vercel never reads these files — vars must be set in the Vercel dashboard or via CLI
 
 ### Setting env vars via CLI
+
 ```bash
 # Remove a var
 vercel env rm VAR_NAME production --yes
@@ -268,6 +288,7 @@ done < .env
 ```
 
 ### Build command
+
 Override the default in Vercel → Settings → General → Build Command:
 ```
 npx prisma migrate deploy && npx prisma generate && npm run build
@@ -276,6 +297,7 @@ npx prisma migrate deploy && npx prisma generate && npm run build
 - `prisma generate` regenerates the Prisma client — must run before `next build`.
 
 ### Google OAuth
+
 Add the Vercel deployment URL to the OAuth client in Google Cloud Console:
 - Authorized JavaScript origins: `https://your-app.vercel.app`
 - Authorized redirect URIs: `https://your-app.vercel.app/api/auth/callback/google`

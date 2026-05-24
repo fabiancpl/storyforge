@@ -33,59 +33,71 @@ Three genres are supported, each with a curated list of 10 keywords. Users selec
 ## Use Cases
 
 ### Authentication
+
 - A user can sign in with their Google account and sign out at any time.
 - On first login, the user sees an onboarding screen explaining the daily chapter format before starting their first story.
 
 ### Starting a Story
+
 - A user can start a new story by selecting a genre and 1–3 keywords from the curated list, or by choosing "Surprise me" to have one keyword selected randomly.
 - The app generates the story title and Chapter 1 immediately.
 - A user can only have one active story at a time.
 - A new story can only be started the day after completing or abandoning the previous one.
 
 ### Reading & Progressing
+
 - A user can read their current chapter at any time.
 - The next chapter is unlocked only after: (a) feedback has been submitted on the current chapter, and (b) at least 24 hours have elapsed since that feedback was submitted.
 - A story has a maximum of 5 chapters.
 
 ### Feedback
+
 - After reading a chapter, the user must submit a rating (1–5 stars) and a short written note (10–500 characters). This is mandatory — it cannot be skipped.
 - Optionally, the user can select a tone hint for the next chapter: *Keep it the same · More suspense · Faster pace · More character depth · Darker tone · Lighter tone*.
 - Feedback and tone hints are stored and used to influence subsequent chapter generation.
 
 ### Finishing or Abandoning
+
 - After submitting feedback on Chapter 5, the story is marked complete.
 - A user can abandon their current story after submitting feedback on any chapter. The same cooldown applies — a new story becomes available the next day.
 - Abandoned stories remain visible in the library.
 
 ### Story Library
+
 - A user can browse all their stories (active, completed, abandoned) at any time.
 - Any chapter of any story can be re-read at any time.
-- Per-chapter ratings are visible in completed stories.
+- Per-chapter ratings, notes and tone hints are visible in completed stories.
 
 ## Non-Functional Requirements
 
 ### Authentication & Security
+
 - Google OAuth via Auth.js. No passwords stored.
 - All story and feedback data is scoped to the authenticated user.
 
 ### Chapter Pacing
+
 - "Next day" is enforced as a 24-hour cooldown from when feedback was submitted on the current chapter — avoiding strict midnight or timezone dependency.
 - Chapter unlock timestamps are enforced server-side.
 
 ### Story Generation
+
 - Chapters target approximately 1,100 words (~5 minutes at normal reading speed).
 - Generation is on-demand when the user first requests a chapter, using streaming for perceived performance.
-- The generation prompt includes: genre, keywords, summaries of all previous chapters, the latest feedback, and the tone hint (if provided).
+- The generation prompt includes: genre, keywords, all previous chapters, the latest feedback, and the tone hint (if provided).
 - A server-side lock prevents duplicate generation for the same chapter.
 
 ### Languages
+
 - Spanish and English (untested).
 
 ### UI
+
 - Dark-themed, mobile-first, responsive layout.
 - Comfortable long-form reading experience: centered content, ~65–75 characters per line.
 
 ### Data Storage
+
 - Users, stories, chapters, and feedback are stored in a relational database.
 - Keywords are stored as a snapshot on each story at creation time.
 
